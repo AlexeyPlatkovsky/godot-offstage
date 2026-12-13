@@ -1,0 +1,11 @@
+# Replace both paths and the Godot executable for your machine.
+[mcp_servers.godot]
+command = "uv"
+args = [
+  "--directory", "D:/coding/godot-plugin",
+  "run", "--locked", "python", "-m", "bridge",
+  "--godot", "D:/godot/4.8-stable/Godot_v4.8-stable_win64.exe",
+  "--project", "D:/coding/godot-plugin",
+]
+startup_timeout_sec = 30
+tool_timeout_sec = 90

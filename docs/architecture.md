@@ -1,0 +1,56 @@
+# Architecture
+
+The checkout contains two independent parts. A Godot editor plug-in registers a small runtime autoload. A local Python process serves MCP over stdio. The add-on uses GDScript and needs no Python installation on the game side.
+
+```mermaid
+sequenceDiagram
+    participant A as Agent or test client
+    participant B as Python MCP server
+    participant S as Temporary session directory
+    participant G as Godot runtime
+    A->>B: start_game
+    B->>S: Create launch marker and save folder
+    B->>G: Launch editor binary as a game
+    G->>S: Publish ready.json
+    B->>S: Read status
+    B-->>A: Engine and scene metadata
+    A->>B: step with actions
+    B->>S: Publish request.json
+    S-->>G: Read one command
+    G->>G: Run N ticks and pause
+    G->>S: Publish reply.json
+    S-->>B: Match sequence number
+    B-->>A: Tick count and pause state
+    A->>B: screenshot
+    B->>S: Publish capture request
+    G->>S: Write PNG then publish reply
+    B-->>A: MCP image content
+    A->>B: stop_game
+    B->>G: Request quit and wait
+    B->>S: Remove temporary files
+```
+
+## Runtime activation
+
+`plugin.gd` registers `GodotAIBridge` when enabled. Disabling removes only the matching autoload. `runtime.gd` disables its processing in `_ready` unless it is running in the editor binary as a game with a session argument and a launch marker. A normal launch, the editor itself and exported builds have no active message loop.
+
+The session directory is an IPC convenience for processes with the same local trust level. It provides no authentication or sandbox. The server creates a unique directory per launch. Files never need to be written inside the target project for command transport.
+
+## Command contract
+
+- Protocol version 1. The Python side holds a reentrant lock while exchanging one command. A request contains `id`, `op` and `args`. IDs start at 1. A response contains the matching `id` and a `result` object. Application errors set `result.error`.
+- Both sides finish writing temporary files before renaming them. A screenshot reply names the expected file for that request ID. The server checks the filename, size and PNG integrity before sending the bytes.
+- Requests are capped at 65,536 serialized characters. JSON replies are capped at 4 MiB. PNGs are limited to 24 MiB and 16,777,216 pixels. Ordinary commands have a 30-second deadline. Stepping allows additional time based on the initial physics rate.
+- An invalid command leaves the session usable. An out-of-order reply, dead process or timeout ends it. Commands are never retried automatically because the game may already have applied an input.
+
+## Stepping and cameras
+
+The autoload processes commands while the tree is paused. A step presses the requested actions and unpauses the tree. At the boundary after the last physics integration it pauses the tree and releases the actions. The integration suite checks both scene counters and a falling rigid body to catch lost updates.
+
+The studio instantiates the supplied 3D scene, finds animation players and merges visible geometry bounds in world space. The camera fits all eight corners against its field of view. The fit uses the initial pose. Moving an animated mesh far beyond those bounds can require a larger distance. Capture waits for `RenderingServer.frame_post_draw` and reads the main viewport.
+
+## Process ownership
+
+Windows launches the process suspended, assigns it to a kill-on-close job and resumes it. In private mode the launcher also sets `STARTUPINFO.lpDesktop` before any game window can be created. The input desktop is never switched. The job owns child processes too.
+
+Other platforms use a normal subprocess with redirected standard streams. Graceful shutdown closes the game. On those platforms a hard kill of the host can leave the game running. A later server cannot attach to it.

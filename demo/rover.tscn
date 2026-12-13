@@ -1,0 +1,916 @@
+[gd_scene load_steps=66 format=3]
+
+[ext_resource type="Script" path="res://demo/beveled_box.gd" id="1_bevel"]
+
+[sub_resource type="StandardMaterial3D" id="Material_Ivory"]
+albedo_color = Color(0.90588, 0.87059, 0.77255, 1)
+metallic = 0.1
+roughness = 0.41
+
+[sub_resource type="StandardMaterial3D" id="Material_Pale"]
+albedo_color = Color(1.00000, 0.95294, 0.81176, 1)
+metallic = 0.08
+roughness = 0.36
+
+[sub_resource type="StandardMaterial3D" id="Material_Orange"]
+albedo_color = Color(0.89020, 0.42745, 0.20000, 1)
+metallic = 0.15
+roughness = 0.4
+
+[sub_resource type="StandardMaterial3D" id="Material_Amber"]
+albedo_color = Color(0.98824, 0.68627, 0.39608, 1)
+metallic = 0.12
+roughness = 0.4
+
+[sub_resource type="StandardMaterial3D" id="Material_Joint"]
+albedo_color = Color(0.14510, 0.20784, 0.27059, 1)
+metallic = 0.3
+roughness = 0.52
+
+[sub_resource type="StandardMaterial3D" id="Material_Gasket"]
+albedo_color = Color(0.07843, 0.13725, 0.16078, 1)
+metallic = 0.16
+roughness = 0.67
+
+[sub_resource type="StandardMaterial3D" id="Material_Iron"]
+albedo_color = Color(0.40000, 0.52157, 0.58431, 1)
+metallic = 0.5
+roughness = 0.37
+
+[sub_resource type="StandardMaterial3D" id="Material_Glass"]
+albedo_color = Color(0.05098, 0.20784, 0.31373, 1)
+metallic = 0.29
+roughness = 0.22
+
+[sub_resource type="StandardMaterial3D" id="Material_GlassTop"]
+albedo_color = Color(0.18824, 0.46275, 0.52157, 1)
+metallic = 0.16
+roughness = 0.28
+
+[sub_resource type="StandardMaterial3D" id="Material_Cyan"]
+albedo_color = Color(0.38824, 0.92941, 0.93333, 1)
+metallic = 0.0
+roughness = 0.31
+emission_enabled = true
+emission = Color(0.38824, 0.92941, 0.93333, 1)
+emission_energy_multiplier = 1.2
+
+[sub_resource type="StandardMaterial3D" id="Material_Ice"]
+albedo_color = Color(0.70980, 1.00000, 1.00000, 1)
+metallic = 0.0
+roughness = 0.28
+emission_enabled = true
+emission = Color(0.70980, 1.00000, 1.00000, 1)
+emission_energy_multiplier = 1.45
+
+[sub_resource type="PrimitiveMesh" id="Mesh_Heel"]
+script = ExtResource("1_bevel")
+size = Vector3(0.49, 0.19, 0.66)
+bevel = 0.065
+
+[sub_resource type="PrimitiveMesh" id="Mesh_Boot"]
+script = ExtResource("1_bevel")
+size = Vector3(0.49, 0.24, 0.68)
+bevel = 0.078
+
+[sub_resource type="PrimitiveMesh" id="Mesh_Toe"]
+script = ExtResource("1_bevel")
+size = Vector3(0.417, 0.128, 0.114)
+bevel = 0.045
+
+[sub_resource type="PrimitiveMesh" id="Mesh_Tread"]
+script = ExtResource("1_bevel")
+size = Vector3(0.36, 0.056, 0.078)
+bevel = 0.018
+
+[sub_resource type="PrimitiveMesh" id="Mesh_Shin"]
+script = ExtResource("1_bevel")
+size = Vector3(0.25, 0.4, 0.25)
+bevel = 0.04
+
+[sub_resource type="PrimitiveMesh" id="Mesh_ShinGuard"]
+script = ExtResource("1_bevel")
+size = Vector3(0.22, 0.23, 0.095)
+bevel = 0.047
+
+[sub_resource type="CylinderMesh" id="Mesh_Knee"]
+top_radius = 0.1
+bottom_radius = 0.1
+height = 0.059
+radial_segments = 24
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_KneeCap"]
+top_radius = 0.055
+bottom_radius = 0.055
+height = 0.029
+radial_segments = 24
+rings = 0
+
+[sub_resource type="PrimitiveMesh" id="Mesh_Thigh"]
+script = ExtResource("1_bevel")
+size = Vector3(0.27, 0.32, 0.275)
+bevel = 0.065
+
+[sub_resource type="PrimitiveMesh" id="Mesh_Waist"]
+script = ExtResource("1_bevel")
+size = Vector3(0.75, 0.225, 0.49)
+bevel = 0.09
+
+[sub_resource type="PrimitiveMesh" id="Mesh_Torso"]
+script = ExtResource("1_bevel")
+size = Vector3(0.91, 0.63, 0.64)
+bevel = 0.155
+
+[sub_resource type="PrimitiveMesh" id="Mesh_ChestGuard"]
+script = ExtResource("1_bevel")
+size = Vector3(0.63, 0.22, 0.118)
+bevel = 0.06
+
+[sub_resource type="PrimitiveMesh" id="Mesh_ChestPanel"]
+script = ExtResource("1_bevel")
+size = Vector3(0.55, 0.229, 0.073)
+bevel = 0.048
+
+[sub_resource type="PrimitiveMesh" id="Mesh_ChestTrim"]
+script = ExtResource("1_bevel")
+size = Vector3(0.395, 0.014, 0.02)
+bevel = 0.006
+
+[sub_resource type="PrimitiveMesh" id="Mesh_ChargeCell1"]
+script = ExtResource("1_bevel")
+size = Vector3(0.041, 0.048, 0.017)
+bevel = 0.007
+
+[sub_resource type="PrimitiveMesh" id="Mesh_ChestTag"]
+script = ExtResource("1_bevel")
+size = Vector3(0.096, 0.044, 0.016)
+bevel = 0.007
+
+[sub_resource type="PrimitiveMesh" id="Mesh_Pack"]
+script = ExtResource("1_bevel")
+size = Vector3(0.64, 0.589, 0.34)
+bevel = 0.105
+
+[sub_resource type="PrimitiveMesh" id="Mesh_PackShell"]
+script = ExtResource("1_bevel")
+size = Vector3(0.5, 0.45, 0.091)
+bevel = 0.04
+
+[sub_resource type="CylinderMesh" id="Mesh_Neck"]
+top_radius = 0.19
+bottom_radius = 0.19
+height = 0.21
+radial_segments = 24
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_NeckRing"]
+top_radius = 0.216
+bottom_radius = 0.216
+height = 0.064
+radial_segments = 24
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_Swivel"]
+top_radius = 0.157
+bottom_radius = 0.157
+height = 0.25
+radial_segments = 24
+rings = 0
+
+[sub_resource type="PrimitiveMesh" id="Mesh_Shoulder"]
+script = ExtResource("1_bevel")
+size = Vector3(0.285, 0.265, 0.355)
+bevel = 0.082
+
+[sub_resource type="PrimitiveMesh" id="Mesh_ShoulderStripe"]
+script = ExtResource("1_bevel")
+size = Vector3(0.182, 0.082, 0.023)
+bevel = 0.009
+
+[sub_resource type="PrimitiveMesh" id="Mesh_UpperArm"]
+script = ExtResource("1_bevel")
+size = Vector3(0.201, 0.343, 0.199)
+bevel = 0.06
+
+[sub_resource type="CylinderMesh" id="Mesh_Elbow"]
+top_radius = 0.097
+bottom_radius = 0.097
+height = 0.208
+radial_segments = 24
+rings = 0
+
+[sub_resource type="PrimitiveMesh" id="Mesh_Gauntlet"]
+script = ExtResource("1_bevel")
+size = Vector3(0.26, 0.312, 0.274)
+bevel = 0.067
+
+[sub_resource type="PrimitiveMesh" id="Mesh_GauntletInset"]
+script = ExtResource("1_bevel")
+size = Vector3(0.166, 0.105, 0.022)
+bevel = 0.01
+
+[sub_resource type="PrimitiveMesh" id="Mesh_Palm"]
+script = ExtResource("1_bevel")
+size = Vector3(0.194, 0.144, 0.169)
+bevel = 0.039
+
+[sub_resource type="PrimitiveMesh" id="Mesh_InnerFinger"]
+script = ExtResource("1_bevel")
+size = Vector3(0.067, 0.102, 0.1)
+bevel = 0.021
+
+[sub_resource type="PrimitiveMesh" id="Mesh_Helmet"]
+script = ExtResource("1_bevel")
+size = Vector3(1.27, 0.76, 0.76)
+bevel = 0.225
+
+[sub_resource type="PrimitiveMesh" id="Mesh_Brow"]
+script = ExtResource("1_bevel")
+size = Vector3(1.03, 0.184, 0.39)
+bevel = 0.085
+
+[sub_resource type="PrimitiveMesh" id="Mesh_VisorGasket"]
+script = ExtResource("1_bevel")
+size = Vector3(1.133, 0.516, 0.237)
+bevel = 0.111
+
+[sub_resource type="PrimitiveMesh" id="Mesh_Visor"]
+script = ExtResource("1_bevel")
+size = Vector3(1.002, 0.413, 0.139)
+bevel = 0.066
+
+[sub_resource type="PrimitiveMesh" id="Mesh_VisorLip"]
+script = ExtResource("1_bevel")
+size = Vector3(0.839, 0.032, 0.015)
+bevel = 0.006
+
+[sub_resource type="PrimitiveMesh" id="Mesh_ChinLight"]
+script = ExtResource("1_bevel")
+size = Vector3(0.173, 0.023, 0.014)
+bevel = 0.006
+
+[sub_resource type="PrimitiveMesh" id="Mesh_LeftEye"]
+script = ExtResource("1_bevel")
+size = Vector3(0.115, 0.116, 0.022)
+bevel = 0.019
+
+[sub_resource type="PrimitiveMesh" id="Mesh_LeftEyeGlint"]
+script = ExtResource("1_bevel")
+size = Vector3(0.063, 0.042, 0.012)
+bevel = 0.005
+
+[sub_resource type="PrimitiveMesh" id="Mesh_LeftCheek"]
+script = ExtResource("1_bevel")
+size = Vector3(0.085, 0.021, 0.012)
+bevel = 0.004
+
+[sub_resource type="CylinderMesh" id="Mesh_LeftEarGasket"]
+top_radius = 0.201
+bottom_radius = 0.201
+height = 0.177
+radial_segments = 24
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_LeftEar"]
+top_radius = 0.156
+bottom_radius = 0.187
+height = 0.122
+radial_segments = 24
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_LeftEarCenter"]
+top_radius = 0.102
+bottom_radius = 0.102
+height = 0.026
+radial_segments = 24
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_LeftEarIndicator"]
+top_radius = 0.046
+bottom_radius = 0.046
+height = 0.016
+radial_segments = 24
+rings = 0
+
+[sub_resource type="PrimitiveMesh" id="Mesh_SerialTag"]
+script = ExtResource("1_bevel")
+size = Vector3(0.351, 0.044, 0.272)
+bevel = 0.018
+
+[sub_resource type="PrimitiveMesh" id="Mesh_Vent1"]
+script = ExtResource("1_bevel")
+size = Vector3(0.021, 0.011, 0.135)
+bevel = 0.003
+
+[sub_resource type="CylinderMesh" id="Mesh_AntennaPedestal"]
+top_radius = 0.073
+bottom_radius = 0.073
+height = 0.12
+radial_segments = 24
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_Antenna"]
+top_radius = 0.028
+bottom_radius = 0.028
+height = 0.261
+radial_segments = 24
+rings = 0
+
+[sub_resource type="SphereMesh" id="Mesh_AntennaCap"]
+radius = 0.06
+height = 0.12
+radial_segments = 24
+rings = 12
+
+[sub_resource type="SphereMesh" id="Mesh_AntennaLight"]
+radius = 0.038
+height = 0.076
+radial_segments = 24
+rings = 12
+
+[sub_resource type="PrimitiveMesh" id="Mesh_HandleLeft"]
+script = ExtResource("1_bevel")
+size = Vector3(0.073, 0.24, 0.18)
+bevel = 0.034
+
+[sub_resource type="PrimitiveMesh" id="Mesh_Handle"]
+script = ExtResource("1_bevel")
+size = Vector3(0.387, 0.077, 0.09)
+bevel = 0.036
+
+[sub_resource type="Animation" id="Animation_Reset"]
+resource_name = "RESET"
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Chassis:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(0, 0.92, 0)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Chassis/Head:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(0, -0.035, -0.025)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Chassis/LeftArm:rotation")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(0, 0, -0.19)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Chassis/RightArm:rotation")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(0.03, 0, 0.19)]
+}
+
+[sub_resource type="Animation" id="Animation_Idle"]
+resource_name = "idle"
+length = 3.4
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Chassis:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 1.7, 3.4),
+"transitions": PackedFloat32Array(-1.6, -1.6, -1.6),
+"update": 0,
+"values": [Vector3(0, 0.92, 0), Vector3(0, 0.95, 0), Vector3(0, 0.92, 0)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Chassis/Head:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 1.7, 3.4),
+"transitions": PackedFloat32Array(-1.6, -1.6, -1.6),
+"update": 0,
+"values": [Vector3(0, -0.035, -0.025), Vector3(0.025, 0.05, 0.023), Vector3(0, -0.035, -0.025)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Chassis/LeftArm:rotation")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 1.7, 3.4),
+"transitions": PackedFloat32Array(-1.6, -1.6, -1.6),
+"update": 0,
+"values": [Vector3(0, 0, -0.19), Vector3(0.08, 0.03, -0.23), Vector3(0, 0, -0.19)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Chassis/RightArm:rotation")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 1.7, 3.4),
+"transitions": PackedFloat32Array(-1.6, -1.6, -1.6),
+"update": 0,
+"values": [Vector3(0.03, 0, 0.19), Vector3(-0.09, -0.03, 0.23), Vector3(0.03, 0, 0.19)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_Rover"]
+_data = {
+&"RESET": SubResource("Animation_Reset"),
+&"idle": SubResource("Animation_Idle")
+}
+
+[node name="Rover" type="Node3D"]
+
+[node name="LeftLeg" type="Node3D" parent="."]
+position = Vector3(-0.31, 0, 0)
+rotation = Vector3(0, -0.0872665, 0)
+
+[node name="Heel" type="MeshInstance3D" parent="LeftLeg"]
+position = Vector3(0, 0.1, 0.045)
+mesh = SubResource("Mesh_Heel")
+material_override = SubResource("Material_Gasket")
+
+[node name="Boot" type="MeshInstance3D" parent="LeftLeg"]
+position = Vector3(0, 0.24, 0.09)
+mesh = SubResource("Mesh_Boot")
+material_override = SubResource("Material_Ivory")
+
+[node name="Toe" type="MeshInstance3D" parent="LeftLeg"]
+position = Vector3(0, 0.236, 0.377)
+mesh = SubResource("Mesh_Toe")
+material_override = SubResource("Material_Orange")
+
+[node name="Tread" type="MeshInstance3D" parent="LeftLeg"]
+position = Vector3(0, 0.09, 0.366)
+mesh = SubResource("Mesh_Tread")
+material_override = SubResource("Material_Iron")
+
+[node name="Shin" type="MeshInstance3D" parent="LeftLeg"]
+position = Vector3(0, 0.44, -0.016)
+mesh = SubResource("Mesh_Shin")
+material_override = SubResource("Material_Joint")
+
+[node name="ShinGuard" type="MeshInstance3D" parent="LeftLeg"]
+position = Vector3(0, 0.46, 0.103)
+mesh = SubResource("Mesh_ShinGuard")
+material_override = SubResource("Material_Pale")
+
+[node name="Knee" type="MeshInstance3D" parent="LeftLeg"]
+position = Vector3(-0.142, 0.52, -0.023)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("Mesh_Knee")
+material_override = SubResource("Material_Iron")
+
+[node name="KneeCap" type="MeshInstance3D" parent="LeftLeg"]
+position = Vector3(-0.179, 0.52, -0.023)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("Mesh_KneeCap")
+material_override = SubResource("Material_Orange")
+
+[node name="Thigh" type="MeshInstance3D" parent="LeftLeg"]
+position = Vector3(0, 0.685, -0.031)
+mesh = SubResource("Mesh_Thigh")
+material_override = SubResource("Material_Joint")
+
+[node name="RightLeg" type="Node3D" parent="."]
+position = Vector3(0.31, 0, 0)
+rotation = Vector3(0, 0.0872665, 0)
+
+[node name="Heel" type="MeshInstance3D" parent="RightLeg"]
+position = Vector3(0, 0.1, 0.045)
+mesh = SubResource("Mesh_Heel")
+material_override = SubResource("Material_Gasket")
+
+[node name="Boot" type="MeshInstance3D" parent="RightLeg"]
+position = Vector3(0, 0.24, 0.09)
+mesh = SubResource("Mesh_Boot")
+material_override = SubResource("Material_Ivory")
+
+[node name="Toe" type="MeshInstance3D" parent="RightLeg"]
+position = Vector3(0, 0.236, 0.377)
+mesh = SubResource("Mesh_Toe")
+material_override = SubResource("Material_Orange")
+
+[node name="Tread" type="MeshInstance3D" parent="RightLeg"]
+position = Vector3(0, 0.09, 0.366)
+mesh = SubResource("Mesh_Tread")
+material_override = SubResource("Material_Iron")
+
+[node name="Shin" type="MeshInstance3D" parent="RightLeg"]
+position = Vector3(0, 0.44, -0.016)
+mesh = SubResource("Mesh_Shin")
+material_override = SubResource("Material_Joint")
+
+[node name="ShinGuard" type="MeshInstance3D" parent="RightLeg"]
+position = Vector3(0, 0.46, 0.103)
+mesh = SubResource("Mesh_ShinGuard")
+material_override = SubResource("Material_Pale")
+
+[node name="Knee" type="MeshInstance3D" parent="RightLeg"]
+position = Vector3(0.142, 0.52, -0.023)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("Mesh_Knee")
+material_override = SubResource("Material_Iron")
+
+[node name="KneeCap" type="MeshInstance3D" parent="RightLeg"]
+position = Vector3(0.179, 0.52, -0.023)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("Mesh_KneeCap")
+material_override = SubResource("Material_Orange")
+
+[node name="Thigh" type="MeshInstance3D" parent="RightLeg"]
+position = Vector3(0, 0.685, -0.031)
+mesh = SubResource("Mesh_Thigh")
+material_override = SubResource("Material_Joint")
+
+[node name="Chassis" type="Node3D" parent="."]
+position = Vector3(0, 0.92, 0)
+
+[node name="Waist" type="MeshInstance3D" parent="Chassis"]
+position = Vector3(0, -0.095, 0)
+mesh = SubResource("Mesh_Waist")
+material_override = SubResource("Material_Gasket")
+
+[node name="Torso" type="MeshInstance3D" parent="Chassis"]
+position = Vector3(0, 0.18, 0)
+mesh = SubResource("Mesh_Torso")
+material_override = SubResource("Material_Ivory")
+
+[node name="ChestGuard" type="MeshInstance3D" parent="Chassis"]
+position = Vector3(0, 0.082, 0.297)
+mesh = SubResource("Mesh_ChestGuard")
+material_override = SubResource("Material_Orange")
+
+[node name="ChestPanel" type="MeshInstance3D" parent="Chassis"]
+position = Vector3(0, 0.267, 0.311)
+mesh = SubResource("Mesh_ChestPanel")
+material_override = SubResource("Material_Joint")
+
+[node name="ChestTrim" type="MeshInstance3D" parent="Chassis"]
+position = Vector3(0, 0.336, 0.352)
+mesh = SubResource("Mesh_ChestTrim")
+material_override = SubResource("Material_Iron")
+
+[node name="ChargeCell1" type="MeshInstance3D" parent="Chassis"]
+position = Vector3(-0.105, 0.25, 0.357)
+mesh = SubResource("Mesh_ChargeCell1")
+material_override = SubResource("Material_Cyan")
+
+[node name="ChargeCell2" type="MeshInstance3D" parent="Chassis"]
+position = Vector3(-0.032, 0.25, 0.357)
+mesh = SubResource("Mesh_ChargeCell1")
+material_override = SubResource("Material_Cyan")
+
+[node name="ChargeCell3" type="MeshInstance3D" parent="Chassis"]
+position = Vector3(0.041, 0.25, 0.357)
+mesh = SubResource("Mesh_ChargeCell1")
+material_override = SubResource("Material_Cyan")
+
+[node name="ChestTag" type="MeshInstance3D" parent="Chassis"]
+position = Vector3(0.138, 0.25, 0.355)
+mesh = SubResource("Mesh_ChestTag")
+material_override = SubResource("Material_Amber")
+
+[node name="Pack" type="MeshInstance3D" parent="Chassis"]
+position = Vector3(0, 0.19, -0.404)
+mesh = SubResource("Mesh_Pack")
+material_override = SubResource("Material_Joint")
+
+[node name="PackShell" type="MeshInstance3D" parent="Chassis"]
+position = Vector3(0, 0.22, -0.568)
+mesh = SubResource("Mesh_PackShell")
+material_override = SubResource("Material_Orange")
+
+[node name="Neck" type="MeshInstance3D" parent="Chassis"]
+position = Vector3(0, 0.55, 0)
+mesh = SubResource("Mesh_Neck")
+material_override = SubResource("Material_Gasket")
+
+[node name="NeckRing" type="MeshInstance3D" parent="Chassis"]
+position = Vector3(0, 0.552, 0)
+mesh = SubResource("Mesh_NeckRing")
+material_override = SubResource("Material_Iron")
+
+[node name="LeftArm" type="Node3D" parent="Chassis"]
+position = Vector3(-0.48, 0.343, -0.012)
+rotation = Vector3(0, 0, -0.191986)
+
+[node name="Swivel" type="MeshInstance3D" parent="Chassis/LeftArm"]
+position = Vector3(-0.056, 0, 0)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("Mesh_Swivel")
+material_override = SubResource("Material_Joint")
+
+[node name="Shoulder" type="MeshInstance3D" parent="Chassis/LeftArm"]
+position = Vector3(-0.177, 0, 0)
+mesh = SubResource("Mesh_Shoulder")
+material_override = SubResource("Material_Orange")
+
+[node name="ShoulderStripe" type="MeshInstance3D" parent="Chassis/LeftArm"]
+position = Vector3(-0.174, 0.01, 0.173)
+mesh = SubResource("Mesh_ShoulderStripe")
+material_override = SubResource("Material_Amber")
+
+[node name="UpperArm" type="MeshInstance3D" parent="Chassis/LeftArm"]
+position = Vector3(-0.185, -0.223, 0.007)
+mesh = SubResource("Mesh_UpperArm")
+material_override = SubResource("Material_Gasket")
+
+[node name="Elbow" type="MeshInstance3D" parent="Chassis/LeftArm"]
+position = Vector3(-0.213, -0.337, 0.021)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("Mesh_Elbow")
+material_override = SubResource("Material_Iron")
+
+[node name="Gauntlet" type="MeshInstance3D" parent="Chassis/LeftArm"]
+position = Vector3(-0.221, -0.45, 0.074)
+rotation = Vector3(-0.20944, 0, 0)
+mesh = SubResource("Mesh_Gauntlet")
+material_override = SubResource("Material_Ivory")
+
+[node name="GauntletInset" type="MeshInstance3D" parent="Chassis/LeftArm"]
+position = Vector3(-0.224, -0.447, 0.207)
+rotation = Vector3(-0.20944, 0, 0)
+mesh = SubResource("Mesh_GauntletInset")
+material_override = SubResource("Material_Orange")
+
+[node name="Palm" type="MeshInstance3D" parent="Chassis/LeftArm"]
+position = Vector3(-0.218, -0.632, 0.121)
+mesh = SubResource("Mesh_Palm")
+material_override = SubResource("Material_Joint")
+
+[node name="InnerFinger" type="MeshInstance3D" parent="Chassis/LeftArm"]
+position = Vector3(-0.17, -0.707, 0.171)
+mesh = SubResource("Mesh_InnerFinger")
+material_override = SubResource("Material_Iron")
+
+[node name="OuterFinger" type="MeshInstance3D" parent="Chassis/LeftArm"]
+position = Vector3(-0.265, -0.707, 0.171)
+mesh = SubResource("Mesh_InnerFinger")
+material_override = SubResource("Material_Iron")
+
+[node name="RightArm" type="Node3D" parent="Chassis"]
+position = Vector3(0.48, 0.343, -0.012)
+rotation = Vector3(0, 0, 0.191986)
+
+[node name="Swivel" type="MeshInstance3D" parent="Chassis/RightArm"]
+position = Vector3(0.056, 0, 0)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("Mesh_Swivel")
+material_override = SubResource("Material_Joint")
+
+[node name="Shoulder" type="MeshInstance3D" parent="Chassis/RightArm"]
+position = Vector3(0.177, 0, 0)
+mesh = SubResource("Mesh_Shoulder")
+material_override = SubResource("Material_Orange")
+
+[node name="ShoulderStripe" type="MeshInstance3D" parent="Chassis/RightArm"]
+position = Vector3(0.174, 0.01, 0.173)
+mesh = SubResource("Mesh_ShoulderStripe")
+material_override = SubResource("Material_Amber")
+
+[node name="UpperArm" type="MeshInstance3D" parent="Chassis/RightArm"]
+position = Vector3(0.185, -0.223, 0.007)
+mesh = SubResource("Mesh_UpperArm")
+material_override = SubResource("Material_Gasket")
+
+[node name="Elbow" type="MeshInstance3D" parent="Chassis/RightArm"]
+position = Vector3(0.213, -0.337, 0.021)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("Mesh_Elbow")
+material_override = SubResource("Material_Iron")
+
+[node name="Gauntlet" type="MeshInstance3D" parent="Chassis/RightArm"]
+position = Vector3(0.221, -0.45, 0.074)
+rotation = Vector3(-0.20944, 0, 0)
+mesh = SubResource("Mesh_Gauntlet")
+material_override = SubResource("Material_Ivory")
+
+[node name="GauntletInset" type="MeshInstance3D" parent="Chassis/RightArm"]
+position = Vector3(0.224, -0.447, 0.207)
+rotation = Vector3(-0.20944, 0, 0)
+mesh = SubResource("Mesh_GauntletInset")
+material_override = SubResource("Material_Orange")
+
+[node name="Palm" type="MeshInstance3D" parent="Chassis/RightArm"]
+position = Vector3(0.218, -0.632, 0.121)
+mesh = SubResource("Mesh_Palm")
+material_override = SubResource("Material_Joint")
+
+[node name="InnerFinger" type="MeshInstance3D" parent="Chassis/RightArm"]
+position = Vector3(0.17, -0.707, 0.171)
+mesh = SubResource("Mesh_InnerFinger")
+material_override = SubResource("Material_Iron")
+
+[node name="OuterFinger" type="MeshInstance3D" parent="Chassis/RightArm"]
+position = Vector3(0.265, -0.707, 0.171)
+mesh = SubResource("Mesh_InnerFinger")
+material_override = SubResource("Material_Iron")
+
+[node name="Head" type="Node3D" parent="Chassis"]
+position = Vector3(0, 0.835, 0.021)
+
+[node name="Helmet" type="MeshInstance3D" parent="Chassis/Head"]
+position = Vector3(0, 0.065, -0.024)
+mesh = SubResource("Mesh_Helmet")
+material_override = SubResource("Material_Ivory")
+
+[node name="Brow" type="MeshInstance3D" parent="Chassis/Head"]
+position = Vector3(0, 0.295, 0.166)
+mesh = SubResource("Mesh_Brow")
+material_override = SubResource("Material_Pale")
+
+[node name="VisorGasket" type="MeshInstance3D" parent="Chassis/Head"]
+position = Vector3(0, 0.067, 0.319)
+mesh = SubResource("Mesh_VisorGasket")
+material_override = SubResource("Material_Gasket")
+
+[node name="Visor" type="MeshInstance3D" parent="Chassis/Head"]
+position = Vector3(0, 0.07, 0.413)
+mesh = SubResource("Mesh_Visor")
+material_override = SubResource("Material_Glass")
+
+[node name="VisorLip" type="MeshInstance3D" parent="Chassis/Head"]
+position = Vector3(0, 0.202, 0.474)
+mesh = SubResource("Mesh_VisorLip")
+material_override = SubResource("Material_GlassTop")
+
+[node name="ChinLight" type="MeshInstance3D" parent="Chassis/Head"]
+position = Vector3(0, -0.062, 0.484)
+mesh = SubResource("Mesh_ChinLight")
+material_override = SubResource("Material_GlassTop")
+
+[node name="LeftEye" type="MeshInstance3D" parent="Chassis/Head"]
+position = Vector3(-0.237, 0.091, 0.487)
+mesh = SubResource("Mesh_LeftEye")
+material_override = SubResource("Material_Cyan")
+
+[node name="LeftEyeGlint" type="MeshInstance3D" parent="Chassis/Head"]
+position = Vector3(-0.225, 0.115, 0.502)
+mesh = SubResource("Mesh_LeftEyeGlint")
+material_override = SubResource("Material_Ice")
+
+[node name="LeftCheek" type="MeshInstance3D" parent="Chassis/Head"]
+position = Vector3(-0.369, -0.021, 0.486)
+mesh = SubResource("Mesh_LeftCheek")
+material_override = SubResource("Material_GlassTop")
+
+[node name="LeftEarGasket" type="MeshInstance3D" parent="Chassis/Head"]
+position = Vector3(-0.571, 0.069, -0.073)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("Mesh_LeftEarGasket")
+material_override = SubResource("Material_Joint")
+
+[node name="LeftEar" type="MeshInstance3D" parent="Chassis/Head"]
+position = Vector3(-0.671, 0.069, -0.073)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("Mesh_LeftEar")
+material_override = SubResource("Material_Orange")
+
+[node name="LeftEarCenter" type="MeshInstance3D" parent="Chassis/Head"]
+position = Vector3(-0.738, 0.069, -0.073)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("Mesh_LeftEarCenter")
+material_override = SubResource("Material_Gasket")
+
+[node name="LeftEarIndicator" type="MeshInstance3D" parent="Chassis/Head"]
+position = Vector3(-0.756, 0.069, -0.073)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("Mesh_LeftEarIndicator")
+material_override = SubResource("Material_Iron")
+
+[node name="RightEye" type="MeshInstance3D" parent="Chassis/Head"]
+position = Vector3(0.237, 0.091, 0.487)
+mesh = SubResource("Mesh_LeftEye")
+material_override = SubResource("Material_Cyan")
+
+[node name="RightEyeGlint" type="MeshInstance3D" parent="Chassis/Head"]
+position = Vector3(0.249, 0.115, 0.502)
+mesh = SubResource("Mesh_LeftEyeGlint")
+material_override = SubResource("Material_Ice")
+
+[node name="RightCheek" type="MeshInstance3D" parent="Chassis/Head"]
+position = Vector3(0.369, -0.021, 0.486)
+mesh = SubResource("Mesh_LeftCheek")
+material_override = SubResource("Material_GlassTop")
+
+[node name="RightEarGasket" type="MeshInstance3D" parent="Chassis/Head"]
+position = Vector3(0.571, 0.069, -0.073)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("Mesh_LeftEarGasket")
+material_override = SubResource("Material_Joint")
+
+[node name="RightEar" type="MeshInstance3D" parent="Chassis/Head"]
+position = Vector3(0.671, 0.069, -0.073)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("Mesh_LeftEar")
+material_override = SubResource("Material_Orange")
+
+[node name="RightEarCenter" type="MeshInstance3D" parent="Chassis/Head"]
+position = Vector3(0.738, 0.069, -0.073)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("Mesh_LeftEarCenter")
+material_override = SubResource("Material_Gasket")
+
+[node name="RightEarIndicator" type="MeshInstance3D" parent="Chassis/Head"]
+position = Vector3(0.756, 0.069, -0.073)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("Mesh_LeftEarIndicator")
+material_override = SubResource("Material_Iron")
+
+[node name="SerialTag" type="MeshInstance3D" parent="Chassis/Head"]
+position = Vector3(0.252, 0.418, -0.058)
+mesh = SubResource("Mesh_SerialTag")
+material_override = SubResource("Material_Orange")
+
+[node name="Vent1" type="MeshInstance3D" parent="Chassis/Head"]
+position = Vector3(0.18, 0.442, -0.068)
+mesh = SubResource("Mesh_Vent1")
+material_override = SubResource("Material_Joint")
+
+[node name="Vent2" type="MeshInstance3D" parent="Chassis/Head"]
+position = Vector3(0.229, 0.442, -0.068)
+mesh = SubResource("Mesh_Vent1")
+material_override = SubResource("Material_Joint")
+
+[node name="Vent3" type="MeshInstance3D" parent="Chassis/Head"]
+position = Vector3(0.278, 0.442, -0.068)
+mesh = SubResource("Mesh_Vent1")
+material_override = SubResource("Material_Joint")
+
+[node name="Vent4" type="MeshInstance3D" parent="Chassis/Head"]
+position = Vector3(0.327, 0.442, -0.068)
+mesh = SubResource("Mesh_Vent1")
+material_override = SubResource("Material_Joint")
+
+[node name="AntennaPedestal" type="MeshInstance3D" parent="Chassis/Head"]
+position = Vector3(-0.415, 0.392, -0.149)
+mesh = SubResource("Mesh_AntennaPedestal")
+material_override = SubResource("Material_Joint")
+
+[node name="Antenna" type="MeshInstance3D" parent="Chassis/Head"]
+position = Vector3(-0.451, 0.532, -0.149)
+rotation = Vector3(0, 0, 0.261799)
+mesh = SubResource("Mesh_Antenna")
+material_override = SubResource("Material_Iron")
+
+[node name="AntennaCap" type="MeshInstance3D" parent="Chassis/Head"]
+position = Vector3(-0.486, 0.668, -0.149)
+mesh = SubResource("Mesh_AntennaCap")
+material_override = SubResource("Material_Orange")
+
+[node name="AntennaLight" type="MeshInstance3D" parent="Chassis/Head"]
+position = Vector3(-0.486, 0.701, -0.149)
+mesh = SubResource("Mesh_AntennaLight")
+material_override = SubResource("Material_Ice")
+
+[node name="HandleLeft" type="MeshInstance3D" parent="Chassis/Head"]
+position = Vector3(-0.166, 0.254, -0.376)
+mesh = SubResource("Mesh_HandleLeft")
+material_override = SubResource("Material_Joint")
+
+[node name="HandleRight" type="MeshInstance3D" parent="Chassis/Head"]
+position = Vector3(0.166, 0.254, -0.376)
+mesh = SubResource("Mesh_HandleLeft")
+material_override = SubResource("Material_Joint")
+
+[node name="Handle" type="MeshInstance3D" parent="Chassis/Head"]
+position = Vector3(0, 0.35, -0.428)
+mesh = SubResource("Mesh_Handle")
+material_override = SubResource("Material_Iron")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("AnimationLibrary_Rover")
+}

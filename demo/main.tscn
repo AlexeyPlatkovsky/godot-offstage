@@ -1,0 +1,67 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://demo/lab.gd" id="1_lab"]
+[ext_resource type="Script" path="res://demo/lab_set.gd" id="2_set"]
+[ext_resource type="PackedScene" path="res://demo/rover.tscn" id="3_rover"]
+
+[sub_resource type="Environment" id="Environment_Lab"]
+background_mode = 1
+background_color = Color(0.031, 0.054, 0.092, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.66, 0.77, 1, 1)
+ambient_light_energy = 0.67
+reflected_light_source = 1
+
+[sub_resource type="CameraAttributesPractical" id="CameraAttributes_Lab"]
+auto_exposure_enabled = false
+
+[node name="Lab" type="Node3D"]
+script = ExtResource("1_lab")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_Lab")
+camera_attributes = SubResource("CameraAttributes_Lab")
+
+[node name="Key" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.92, -0.56, 0.19)
+light_color = Color(1, 0.886, 0.747, 1)
+light_energy = 1.27
+shadow_enabled = true
+shadow_bias = 0.055
+shadow_normal_bias = 0.42
+directional_shadow_mode = 0
+directional_shadow_max_distance = 31.0
+
+[node name="Rim" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.55, 2.55, 0)
+light_color = Color(0.36, 0.685, 1, 1)
+light_energy = 0.75
+
+[node name="Fill" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.45, 0.90, 0)
+light_color = Color(0.74, 0.87, 1, 1)
+light_energy = 0.38
+
+[node name="Set" type="Node3D" parent="."]
+script = ExtResource("2_set")
+
+[node name="Rover" parent="." instance=ExtResource("3_rover")]
+position = Vector3(0, 0.095, 0.58)
+rotation = Vector3(0, 0.24, 0)
+
+[node name="Camera" type="Camera3D" parent="."]
+position = Vector3(9.2, 9.1, 13.3)
+rotation = Vector3(-0.474, 0.606, 0)
+projection = 1
+current = true
+size = 8.55
+near = 0.1
+far = 100.0
+
+[node name="DetailCamera" type="Camera3D" parent="."]
+position = Vector3(-6.8, 4.5, 10.6)
+rotation = Vector3(-0.281, -0.584, 0)
+projection = 1
+size = 5.0
+near = 0.1
+far = 100.0
