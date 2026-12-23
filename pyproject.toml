@@ -1,5 +1,5 @@
 [project]
-name = "godot-ai-bridge"
+name = "godot-offstage"
 version = "0.2.0"
 description = "Local MCP tools for running, observing and testing Godot scenes"
 requires-python = ">=3.11"

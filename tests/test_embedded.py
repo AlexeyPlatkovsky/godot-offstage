@@ -12,12 +12,12 @@ import unittest
 
 from PIL import Image
 
-from bridge.embedded import DISPLAY, EditorLink, packet
-from bridge.session import Session, editor_binary
+from offstage.embedded import DISPLAY, EditorLink, packet
+from offstage.session import Session, editor_binary
 
 ROOT = Path(__file__).resolve().parents[1]
 ENGINE = os.getenv("GODOT_BIN")
-GPU = sys.platform == "darwin" and ENGINE and os.getenv("BRIDGE_GPU") == "1"
+GPU = sys.platform == "darwin" and ENGINE and os.getenv("OFFSTAGE_GPU") == "1"
 BROKEN = """extends Node
 var ticks := 0
 func _ready() -> void:
@@ -59,7 +59,7 @@ class EditorLinkTests(unittest.TestCase):
         self.assertFalse(folder.exists())
 
 
-@unittest.skipUnless(GPU, "set GODOT_BIN and BRIDGE_GPU=1 on macOS")
+@unittest.skipUnless(GPU, "set GODOT_BIN and OFFSTAGE_GPU=1 on macOS")
 class PrivateMacTests(unittest.TestCase):
     def windows(self, session):
         import Quartz
@@ -87,12 +87,12 @@ class PrivateMacTests(unittest.TestCase):
             self.assertTrue(self.windows(session))
 
     def test_script_error_and_disabled_hidpi(self):
-        with tempfile.TemporaryDirectory(prefix="bridge broken ") as folder:
+        with tempfile.TemporaryDirectory(prefix="offstage broken ") as folder:
             root = Path(folder).resolve()
             shutil.copytree(ROOT / "addons", root / "addons")
             (root / "project.godot").write_text(
                 'config_version=5\n[application]\nconfig/name="Broken"\nrun/main_scene="res://main.tscn"\n'
-                '[autoload]\nGodotAIBridge="*res://addons/godot_ai_bridge/runtime.gd"\n'
+                '[autoload]\nGodotOffstage="*res://addons/godot_offstage/runtime.gd"\n'
                 '[display]\nwindow/dpi/allow_hidpi=false\n', encoding="utf-8")
             (root / "main.gd").write_text(BROKEN, encoding="utf-8")
             (root / "main.tscn").write_text(

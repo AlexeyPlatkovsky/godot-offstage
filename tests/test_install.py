@@ -9,7 +9,7 @@ import tempfile
 import unittest
 from zipfile import ZipFile
 
-from bridge.session import Session
+from offstage.session import Session
 from tools.package import build
 
 ENGINE = os.getenv("GODOT_BIN")
@@ -21,11 +21,11 @@ func _enter_tree():
 
 func probe():
     await get_tree().process_frame
-    EditorInterface.set_plugin_enabled("godot_ai_bridge", true)
-    print("ADDED ", ProjectSettings.get_setting("autoload/GodotAIBridge"))
-    EditorInterface.set_plugin_enabled("godot_ai_bridge", false)
-    print("REMOVED ", not ProjectSettings.has_setting("autoload/GodotAIBridge"))
-    EditorInterface.set_plugin_enabled("godot_ai_bridge", true)
+    EditorInterface.set_plugin_enabled("godot_offstage", true)
+    print("ADDED ", ProjectSettings.get_setting("autoload/GodotOffstage"))
+    EditorInterface.set_plugin_enabled("godot_offstage", false)
+    print("REMOVED ", not ProjectSettings.has_setting("autoload/GodotOffstage"))
+    EditorInterface.set_plugin_enabled("godot_offstage", true)
     ProjectSettings.save()
 """
 
@@ -47,12 +47,12 @@ def triangle():
 @unittest.skipUnless(ENGINE, "set GODOT_BIN to exercise editor installation")
 class PluginInstallTests(unittest.TestCase):
     def test_enable_disable_and_glb(self):
-        with tempfile.TemporaryDirectory(prefix="bridge import ") as tmp:
+        with tempfile.TemporaryDirectory(prefix="offstage import ") as tmp:
             root = Path(tmp)
             with ZipFile(build(root)) as archive:
                 archive.extractall(root)
             config = root / "project.godot"
-            config.write_text('config_version=5\n[application]\nconfig/name="Bridge test"\n')
+            config.write_text('config_version=5\n[application]\nconfig/name="Offstage test"\n')
             (root / "sample.glb").write_bytes(triangle())
             probe = root / "addons/probe"
             probe.mkdir()
@@ -73,7 +73,7 @@ class PluginInstallTests(unittest.TestCase):
             with config.open("a") as stream:
                 stream.write('\n[editor_plugins]\nenabled=PackedStringArray("res://addons/probe/plugin.cfg")\n')
             text = editor("--editor", "--quit-after", "45")
-            self.assertIn("ADDED *res://addons/godot_ai_bridge/runtime.gd", text)
+            self.assertIn("ADDED *res://addons/godot_offstage/runtime.gd", text)
             self.assertIn("REMOVED true", text)
             with Session(root, Path(ENGINE)) as session:
                 studio = session.start(model="res://sample.glb")["viewer"]

@@ -232,7 +232,7 @@ wheels = [
 ]
 
 [[package]]
-name = "godot-ai-bridge"
+name = "godot-offstage"
 version = "0.2.0"
 source = { virtual = "." }
 dependencies = [

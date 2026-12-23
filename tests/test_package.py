@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from zipfile import ZipFile
 
-from bridge.session import Session
+from offstage.session import Session
 from tools.package import build
 
 ENGINE = os.getenv("GODOT_BIN")
@@ -21,21 +21,21 @@ class ArchiveTests(unittest.TestCase):
             self.assertEqual(first, build(out).read_bytes())
             with ZipFile(build(out)) as archive:
                 paths = archive.namelist()
-                self.assertTrue(all(p.startswith("addons/godot_ai_bridge/") for p in paths))
+                self.assertTrue(all(p.startswith("addons/godot_offstage/") for p in paths))
                 for file in ("plugin.cfg", "plugin.gd", "runtime.gd", "inspect.gd", "viewer.tscn", "LICENSE"):
-                    self.assertIn("addons/godot_ai_bridge/" + file, paths)
+                    self.assertIn("addons/godot_offstage/" + file, paths)
                 self.assertNotIn(b"res://demo", b"".join(archive.read(p) for p in paths))
 
     @unittest.skipUnless(ENGINE, "set GODOT_BIN to run a separate project")
     def test_project_without_demo(self):
-        with tempfile.TemporaryDirectory(prefix="bridge isolated ") as directory:
+        with tempfile.TemporaryDirectory(prefix="offstage isolated ") as directory:
             root = Path(directory).resolve()
             with ZipFile(build(root)) as archive:
                 archive.extractall(root)
             (root / "project.godot").write_text(
-                'config_version=5\n[application]\nconfig/name="Standalone bridge test"\n'
+                'config_version=5\n[application]\nconfig/name="Offstage test"\n'
                 'run/main_scene="res://outside.tscn"\n[autoload]\n'
-                'GodotAIBridge="*res://addons/godot_ai_bridge/runtime.gd"\n', encoding="utf-8")
+                'GodotOffstage="*res://addons/godot_offstage/runtime.gd"\n', encoding="utf-8")
             (root / "outside.tscn").write_text(
                 '[gd_scene format=3]\n[node name="Outside" type="Node2D"]\n'
                 '[node name="Lens" type="Camera2D" parent="."]\n'

@@ -3,10 +3,10 @@
     "godot": {
       "command": "uv",
       "args": [
-        "--directory", "D:/coding/godot-plugin",
-        "run", "--locked", "python", "-m", "bridge",
+        "--directory", "D:/tools/godot-offstage",
+        "run", "--locked", "python", "-m", "offstage",
         "--godot", "D:/godot/4.8-stable/Godot_v4.8-stable_win64.exe",
-        "--project", "D:/coding/godot-plugin"
+        "--project", "D:/tools/godot-offstage"
       ]
     }
   }

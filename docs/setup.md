@@ -6,7 +6,7 @@ Use the standard Godot 4.8 editor executable. The Python server launches a game 
 
 | Setting | Example | Purpose |
 | --- | --- | --- |
-| `uv --directory` | `D:/coding/godot-plugin` | This checkout with `pyproject.toml` and `bridge/` |
+| `uv --directory` | `D:/tools/godot-offstage` | This checkout with `pyproject.toml` and `offstage/` |
 | `--godot` or `GODOT_BIN` | `D:/godot/4.8-stable/Godot_v4.8-stable_win64.exe`, `/Applications/Godot.app` | Native editor executable |
 | `--project` | `D:/games/MyLab` | Target directory containing `project.godot` |
 
@@ -22,10 +22,10 @@ For Codex, merge [this setting](../examples/codex.toml) into the appropriate `co
 [mcp_servers.godot]
 command = "uv"
 args = [
-  "--directory", "D:/coding/godot-plugin",
-  "run", "--locked", "python", "-m", "bridge",
+  "--directory", "D:/tools/godot-offstage",
+  "run", "--locked", "python", "-m", "offstage",
   "--godot", "D:/godot/4.8-stable/Godot_v4.8-stable_win64.exe",
-  "--project", "D:/coding/godot-plugin",
+  "--project", "D:/tools/godot-offstage",
 ]
 startup_timeout_sec = 30
 tool_timeout_sec = 90
@@ -35,16 +35,18 @@ For clients using `mcpServers`, merge the `godot` entry from [mcp.json](../examp
 
 ## Install or remove the plug-in
 
-1. Run `uv run --locked python tools/package.py` in this checkout.
-2. Extract the resulting ZIP into the target project. Check that `addons/godot_ai_bridge/plugin.cfg` is directly below the project root. The archive includes the add-on and MIT license. The server stays in the original checkout.
-3. Open the target in Godot and wait for scanning and imports to finish. In **Project → Project Settings → Plugins**, enable **Godot AI Bridge**. Verify `GodotAIBridge` appears under **Globals → Autoload**. The lab already has it enabled.
-4. Stop any bridge session before an upgrade. To uninstall, disable the plug-in first, verify that its autoload is gone and then remove only its add-on directory.
+`python -m offstage.install` does all of this, as described in [the README](../README.md#instructions-for-ai-agents). To do it by hand:
 
-Enabling the plug-in registers the runtime using [Godot's editor plug-in API](https://docs.godotengine.org/en/stable/tutorials/plugins/editor/making_plugins.html#registering-autoloads-singletons-in-plugins). There is no permanent server in the editor. Running with F5 keeps bridge processing disabled.
+1. Run `uv run --locked python tools/package.py` in this checkout.
+2. Extract the resulting ZIP into the target project. Check that `addons/godot_offstage/plugin.cfg` is directly below the project root. The archive includes the add-on and MIT license. The server stays in the original checkout.
+3. Open the target in Godot and wait for scanning and imports to finish. In **Project → Project Settings → Plugins**, enable **Godot Offstage**. Verify `GodotOffstage` appears under **Globals → Autoload**. The lab already has it enabled.
+4. Stop any running session before an upgrade. To uninstall, disable the plug-in first, verify that its autoload is gone and then remove only its add-on directory.
+
+Enabling the plug-in registers the runtime using [Godot's editor plug-in API](https://docs.godotengine.org/en/stable/tutorials/plugins/editor/making_plugins.html#registering-autoloads-singletons-in-plugins). There is no permanent server in the editor. Running with F5 keeps the runtime disabled.
 
 ## Save data
 
-Each launch receives a fresh directory in `OS.get_cmdline_user_args()` after `--save-dir`. The demo stores no progress. A third-party project must explicitly use this directory for every save, setting, backup and autosave it wants isolated. Use a disposable OS profile if you cannot verify the project's behavior.
+Offstage gives each launch a fresh directory in `OS.get_cmdline_user_args()` after `--save-dir`. The demo stores no progress. A third-party project must explicitly use this directory for every save, setting, backup and autosave it wants isolated. Use a disposable OS profile if you cannot verify the project's behavior.
 
 ```gdscript
 func save_root() -> String:
@@ -72,5 +74,5 @@ Resolve paths before reading any profile, including in autoloads. Starting pause
 | The actor did not move | Check its input map, paused state, collisions and polling code. Raw keyboard handlers do not receive action presses. |
 | The process exits early | Check the returned log tail. Reopen the project directly only if it is safe to use its normal saves. |
 | Windows denies a private desktop or job | Run in an interactive desktop session with permission to create a desktop and a child job. The launcher will not switch to visible mode. |
-| macOS blocks Godot at first launch | Open the app once from Finder and confirm it. The bridge cannot answer a system dialog. |
+| macOS blocks Godot at first launch | Open the app once from Finder and confirm it. Offstage cannot answer a system dialog. |
 | Images show text pointers after cloning | Install Git LFS and run `git lfs pull` if the remote contains the LFS objects. |

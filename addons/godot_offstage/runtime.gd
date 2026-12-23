@@ -1,8 +1,8 @@
 extends Node
-## Local, one-command-at-a-time transport for a process launched by the bridge.
+## Local, one-command-at-a-time transport for a process launched by the Offstage server.
 
-const Inspect := preload("res://addons/godot_ai_bridge/inspect.gd")
-const VIEWER := "res://addons/godot_ai_bridge/viewer.tscn"
+const Inspect := preload("res://addons/godot_offstage/inspect.gd")
+const VIEWER := "res://addons/godot_offstage/viewer.tscn"
 const PROTOCOL := 1
 var _dir := ""
 var _serial := 0
@@ -17,7 +17,7 @@ func _ready() -> void:
 	if Engine.is_editor_hint() or not OS.has_feature("editor"):
 		return
 	var args := OS.get_cmdline_user_args()
-	var index := args.find("--bridge-session")
+	var index := args.find("--offstage-session")
 	if index < 0 or index + 1 >= args.size():
 		return
 	_dir = args[index + 1].replace("\\", "/")
@@ -25,7 +25,7 @@ func _ready() -> void:
 		return
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_headless = DisplayServer.get_name() == "headless"
-	get_tree().paused = args.has("--bridge-paused")
+	get_tree().paused = args.has("--offstage-paused")
 	set_process(true)
 
 

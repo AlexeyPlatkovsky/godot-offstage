@@ -7,7 +7,7 @@ import sys
 import unittest
 from PIL import Image
 
-from bridge.session import BridgeError, Session
+from offstage.session import OffstageError, Session
 
 ROOT = Path(__file__).resolve().parents[1]
 ENGINE = os.getenv("GODOT_BIN")
@@ -52,17 +52,17 @@ class EngineTests(unittest.TestCase):
 
     def test_validation_does_not_poison_session(self):
         self.game.start()
-        with self.assertRaises(BridgeError):
+        with self.assertRaises(OffstageError):
             self.game.start()
         for op, args in [
             ("step", {"ticks": 1, "actions": ["ui_right", "not_an_action"]}),
             ("step", {"ticks": 0, "actions": []}),
-            ("tree", {"path": "../GodotAIBridge", "depth": 1}),
+            ("tree", {"path": "../GodotOffstage", "depth": 1}),
             ("read", {"path": ".", "names": ["script"]}),
             ("read", {"path": ".", "names": ["not_a_property"]}),
             ("camera", {"path": "Rover"}), ("capture", {}), ("unknown", {}),
         ]:
-            with self.subTest(op=op), self.assertRaises(BridgeError):
+            with self.subTest(op=op), self.assertRaises(OffstageError):
                 self.game.command(op, **args)
         self.game.command("step", ticks=2, actions=["ui_right"])
         self.assertEqual(self.read(".", "ticks")["ticks"], 2)
@@ -77,7 +77,7 @@ class EngineTests(unittest.TestCase):
         self.assertTrue(self.game.command("camera", path="DetailCamera")["current"])
         self.assertEqual(self.game.command("speed", scale=2.0)["time_scale"], 2)
         self.assertFalse(self.game.command("pause", paused=False)["paused"])
-        with self.assertRaisesRegex(BridgeError, "Pause"):
+        with self.assertRaisesRegex(OffstageError, "Pause"):
             self.game.command("step", ticks=2, actions=[])
         self.assertTrue(self.game.command("pause", paused=True)["paused"])
         self.assertEqual(self.game.restart()["time_scale"], 1)
@@ -94,13 +94,13 @@ class EngineTests(unittest.TestCase):
         self.assertIn("idle", node["clips"])
         self.game.command("seek", path=player, clip="idle", seconds=0.3)
         self.assertAlmostEqual(self.read(player, "current_animation_position")["current_animation_position"], 0.3, places=4)
-        with self.assertRaises(BridgeError):
+        with self.assertRaises(OffstageError):
             self.game.command("seek", path=player, clip="idle", seconds=999)
         self.assertNotIn("ERROR:", self.game.logs(200))
         self.stop_clean()
 
-    @unittest.skipUnless(sys.platform in ("win32", "darwin") and os.getenv("BRIDGE_GPU") == "1",
-                         "set BRIDGE_GPU=1 on Windows or macOS")
+    @unittest.skipUnless(sys.platform in ("win32", "darwin") and os.getenv("OFFSTAGE_GPU") == "1",
+                         "set OFFSTAGE_GPU=1 on Windows or macOS")
     def test_private_frames(self):
         self.game.start("private")
         first = self.game.capture()

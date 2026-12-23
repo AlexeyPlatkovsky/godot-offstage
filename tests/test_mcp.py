@@ -11,7 +11,7 @@ import unittest
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
-from bridge.session import verify_png
+from offstage.session import verify_png
 
 ROOT = Path(__file__).resolve().parents[1]
 ENGINE = os.getenv("GODOT_BIN")
@@ -31,7 +31,7 @@ class ProtocolTests(unittest.TestCase):
     async def exercise(self, live):
         executable = ENGINE if live else sys.executable
         server = StdioServerParameters(command=sys.executable, cwd=ROOT,
-                                       args=["-m", "bridge", "--godot", executable, "--project", str(ROOT)])
+                                       args=["-m", "offstage", "--godot", executable, "--project", str(ROOT)])
         async with stdio_client(server) as (reader, writer), ClientSession(reader, writer) as client:
             await client.initialize()
             self.assertEqual({tool.name for tool in (await client.list_tools()).tools}, TOOLS)
@@ -66,7 +66,7 @@ class ProtocolTests(unittest.TestCase):
             await call("select_camera", path="DetailCamera")
             self.assertNotIn("ERROR:", await call("game_log"))
             self.assertEqual((await call("stop_game"))["exit_code"], 0)
-            gpu = sys.platform in ("win32", "darwin") and os.getenv("BRIDGE_GPU") == "1"
+            gpu = sys.platform in ("win32", "darwin") and os.getenv("OFFSTAGE_GPU") == "1"
             await call("start_game", model="res://demo/rover.tscn", mode="private" if gpu else "headless")
             await call("orbit_model", yaw=-30, pitch=25)
             await call("seek_animation", path="Model/AnimationPlayer", clip="idle", seconds=0.3)

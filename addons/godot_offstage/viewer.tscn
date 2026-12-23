@@ -1,6 +1,6 @@
 [gd_scene load_steps=7 format=3]
 
-[ext_resource type="Script" path="res://addons/godot_ai_bridge/viewer.gd" id="1_viewer"]
+[ext_resource type="Script" path="res://addons/godot_offstage/viewer.gd" id="1_viewer"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_studio"]
 sky_top_color = Color(0.37, 0.43, 0.52, 1)

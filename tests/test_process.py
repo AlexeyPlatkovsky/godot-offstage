@@ -9,7 +9,7 @@ import time
 import unittest
 from pathlib import Path
 
-from bridge.process import launch
+from offstage.process import launch
 
 
 class LaunchTests(unittest.TestCase):
@@ -50,7 +50,7 @@ user.GetThreadDesktop.restype = w.HANDLE
 desk = user.GetThreadDesktop(c.windll.kernel32.GetCurrentThreadId())
 value = c.create_unicode_buffer(256)
 ok = user.GetUserObjectInformationW(w.HANDLE(desk), 2, value, c.sizeof(value), c.byref(w.DWORD()))
-raise SystemExit(0 if ok and value.value.startswith("GodotBridge-") else 9)
+raise SystemExit(0 if ok and value.value.startswith("GodotOffstage-") else 9)
 """
         child = launch([sys.executable, "-c", probe], self.cwd, True)
         try:
@@ -63,7 +63,7 @@ raise SystemExit(0 if ok and value.value.startswith("GodotBridge-") else 9)
         host_code = """
 import sys, time
 from pathlib import Path
-from bridge.process import launch
+from offstage.process import launch
 game = launch([sys.executable, "-c", "import time; time.sleep(60)"], Path.cwd(), False)
 print(game.child.pid, flush=True)
 time.sleep(60)

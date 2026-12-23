@@ -78,7 +78,7 @@ class WindowsProcess:
         self.cmd = cmd
         self.code = None
         self.process = self.job = None
-        name = "GodotBridge-" + uuid.uuid4().hex
+        name = "GodotOffstage-" + uuid.uuid4().hex
         rights = win32con.DESKTOP_CREATEWINDOW | win32con.DESKTOP_READOBJECTS | win32con.DESKTOP_WRITEOBJECTS
         self.desktop = win32service.CreateDesktop(name, 0, rights, None) if private else None
         self.closed = False

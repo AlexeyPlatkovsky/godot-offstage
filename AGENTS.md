@@ -1,6 +1,8 @@
-# Working with Godot AI Bridge
+# Working with Godot Offstage
 
 This repository is both a reusable add-on and a playable test project. All code comments, docs, examples, UI text and commit messages are in English.
+
+To install Offstage in a user's game, follow [the README](README.md#instructions-for-ai-agents). The rest of this file is about this repository.
 
 ## As an MCP client
 
@@ -17,16 +19,17 @@ This repository is both a reusable add-on and a playable test project. All code 
 
 | Area | Entry points |
 | --- | --- |
-| Plug-in lifecycle | `addons/godot_ai_bridge/plugin.gd`, `runtime.gd` |
+| Plug-in lifecycle | `addons/godot_offstage/plugin.gd`, `runtime.gd` |
 | Scene inspection and model studio | `inspect.gd`, `viewer.gd`, `viewer.tscn` in that add-on |
-| MCP schemas, sessions and process ownership | `bridge/server.py`, `bridge/session.py`, `bridge/process.py`, `bridge/embedded.py` |
+| MCP schemas, sessions and process ownership | `offstage/server.py`, `offstage/session.py`, `offstage/process.py`, `offstage/embedded.py` |
+| Installer and the skill it copies | `offstage/install.py`, `skills/godot-offstage/SKILL.md` |
 | Playable fixture | `demo/main.tscn`, `demo/lab.gd`, `demo/rover.tscn` |
 | Executable example | `examples/client.py` |
 
 1. Use `uv sync --locked`. Point `GODOT_BIN` at the native editor binary. Windows requires the regular .exe. macOS accepts `Godot.app`. Use a separate temporary project for editor installation tests.
 2. Keep the add-on independent of `demo/` and Python. Keep the server project path and Godot binary under host control. Do not add arbitrary evaluation, shell execution, unrestricted property writes, or network listeners.
-3. Preserve the opt-in guard. A normal launch and an exported game must ignore the bridge. Never silently fall back to a visible window.
+3. Preserve the opt-in guard. A normal launch and an exported game must ignore the add-on. Never silently fall back to a visible window.
 4. New tools need a typed MCP schema, bounded engine-side implementation, negative tests, a real transport test and an entry in [the tool reference](docs/tools.md). Keep stdout clean for MCP.
-5. Run `uv run --locked python -m unittest discover -s tests -v`. Set `BRIDGE_GPU=1` on Windows or macOS when touching rendering, process creation or camera logic. Check the skip list. See [CONTRIBUTING.md](CONTRIBUTING.md).
+5. Run `uv run --locked python -m unittest discover -s tests -v`. Set `OFFSTAGE_GPU=1` on Windows or macOS when touching rendering, process creation or camera logic. Check the skip list. See [CONTRIBUTING.md](CONTRIBUTING.md).
 6. Keep Godot script UID sidecars. Never commit `.godot/`, `.venv/`, local credentials, user profiles, output archives or machine-specific changes to the example paths. Store documentation PNGs via Git LFS.
 7. Report the checks actually run, untested platforms and remaining limitations. Never push, publish, install into an unrelated game or alter a user's MCP configuration without an explicit request.

@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 async def run(engine, mode, output):
     params = StdioServerParameters(command=sys.executable, cwd=ROOT,
-                                   args=["-m", "bridge", "--project", str(ROOT), "--godot", str(engine)])
+                                   args=["-m", "offstage", "--project", str(ROOT), "--godot", str(engine)])
     async with stdio_client(params) as (reader, writer), ClientSession(reader, writer) as client:
         await client.initialize()
 

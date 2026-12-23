@@ -10,14 +10,14 @@ import unittest
 
 from PIL import Image
 
-from bridge.server import build_server
+from offstage.server import build_server
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 class DocumentationTests(unittest.TestCase):
     def test_links_and_images(self):
-        documents = [*ROOT.glob("*.md"), *(ROOT / "docs").glob("*.md")]
+        documents = [*ROOT.glob("*.md"), *(ROOT / "docs").glob("*.md"), *(ROOT / "skills").rglob("*.md")]
         for doc in documents:
             text = doc.read_text(encoding="utf-8")
             for link in re.findall(r"\]\(([^)]+)\)", text):
@@ -38,12 +38,15 @@ class DocumentationTests(unittest.TestCase):
         reference = (ROOT / "docs/tools.md").read_text(encoding="utf-8")
         for tool in tools:
             self.assertIn(f"| `{tool.name}` |", reference)
+        skill = (ROOT / "skills/godot-offstage/SKILL.md").read_text(encoding="utf-8")
+        used = set(re.findall(r"`([a-z]+_[a-z_]+)(?:\(|`)", skill)) - {"godot_offstage"}
+        self.assertLessEqual(used, {tool.name for tool in tools})
         for example in re.findall(r"```json\n(.*?)\n```", reference, re.DOTALL):
             for call in json.loads(example):
                 self.assertIn(call["name"], {tool.name for tool in tools})
 
     def test_addon_and_server_versions_match(self):
         config = configparser.ConfigParser()
-        config.read(ROOT / "addons/godot_ai_bridge/plugin.cfg")
+        config.read(ROOT / "addons/godot_offstage/plugin.cfg")
         project = tomllib.loads((ROOT / "pyproject.toml").read_text())
         self.assertEqual(json.loads(config["plugin"]["version"]), project["project"]["version"])

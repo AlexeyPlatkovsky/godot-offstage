@@ -1,15 +1,15 @@
-; Demo project for Godot AI Bridge.
+; Demo project for Godot Offstage.
 config_version=5
 
 [application]
 
-config/name="Godot AI Bridge Lab"
+config/name="Godot Offstage Lab"
 run/main_scene="res://demo/main.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 
 [autoload]
 
-GodotAIBridge="*res://addons/godot_ai_bridge/runtime.gd"
+GodotOffstage="*res://addons/godot_offstage/runtime.gd"
 
 [display]
 
@@ -19,7 +19,7 @@ window/stretch/mode="canvas_items"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/godot_ai_bridge/plugin.cfg")
+enabled=PackedStringArray("res://addons/godot_offstage/plugin.cfg")
 
 [rendering]
 

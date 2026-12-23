@@ -32,7 +32,7 @@ sequenceDiagram
 
 ## Runtime activation
 
-`plugin.gd` registers `GodotAIBridge` when enabled. Disabling removes only the matching autoload. `runtime.gd` disables its processing in `_ready` unless it is running in the editor binary as a game with a session argument and a launch marker. A normal launch, the editor itself and exported builds have no active message loop.
+`plugin.gd` registers `GodotOffstage` when enabled. Disabling removes only the matching autoload. `runtime.gd` disables its processing in `_ready` unless it is running in the editor binary as a game with a session argument and a launch marker. A normal launch, the editor itself and exported builds have no active message loop.
 
 The session directory is an IPC convenience for processes with the same local trust level. It provides no authentication or sandbox. The server creates a unique directory per launch. Files never need to be written inside the target project for command transport.
 
@@ -59,10 +59,10 @@ macOS and Linux start the game in its own process group. A small guard process w
 
 On Windows the launcher sets `STARTUPINFO.lpDesktop` before any game window can be created. The input desktop is never switched.
 
-On macOS the launcher starts Godot with `--embedded`. The editor uses this mode to show a running game inside its own window, so the game process has no window or Dock icon and does not activate. It renders into a layer that nobody displays. Godot requires an editor on the other end, and `bridge/embedded.py` takes that role:
+On macOS the launcher starts Godot with `--embedded`. The editor uses this mode to show a running game inside its own window, so the game process has no window or Dock icon and does not activate. It renders into a layer that nobody displays. Godot requires an editor on the other end, and `offstage/embedded.py` takes that role:
 
 - It listens on a Unix socket in a directory only the current user can open. There is no network port.
 - It sets the display scale to 1. Otherwise Godot assumes a Retina screen and halves the frame of a project that disables HiDPI.
 - It reads and discards debugger messages. Script errors still reach the game log and do not pause the game.
 
-`OS.has_feature("embedded_in_editor")` and `Engine.is_embedded_in_editor()` return true in this mode. A game that changes its behavior there will do so under the bridge. Requests to resize the window or change its mode are ignored. `--embedded` is internal to the engine, so check it when moving to another Godot version.
+`OS.has_feature("embedded_in_editor")` and `Engine.is_embedded_in_editor()` return true in this mode. A game that changes its behavior there will do so here too. Requests to resize the window or change its mode are ignored. `--embedded` is internal to the engine, so check it when moving to another Godot version.

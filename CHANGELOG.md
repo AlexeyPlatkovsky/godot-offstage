@@ -2,6 +2,8 @@
 
 ## 0.2.0
 
+- Renamed from Godot AI Bridge to Godot Offstage, with new names for the add-on folder, the autoload and the Python module.
+- Added an installer and an agent skill, so an AI agent can set up a project from the README.
 - Added private mode on macOS. The game renders through Godot's embedded mode without a window.
 - `--godot` and `GODOT_BIN` accept `Godot.app`.
 - On macOS and Linux the game now stops when the server is killed.

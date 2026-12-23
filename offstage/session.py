@@ -13,11 +13,11 @@ from PIL import Image
 
 from .process import launch
 
-VIEWER = "res://addons/godot_ai_bridge/viewer.tscn"
+VIEWER = "res://addons/godot_offstage/viewer.tscn"
 MODES = ("headless", "private", "windowed")
 
 
-class BridgeError(RuntimeError):
+class OffstageError(RuntimeError):
     pass
 
 
@@ -55,7 +55,7 @@ def patient(action, deadline: float):
 def verify_png(data: bytes) -> None:
     with Image.open(io.BytesIO(data)) as frame:
         if frame.format != "PNG" or frame.width * frame.height > 16_777_216:
-            raise BridgeError("Expected a PNG up to 16 megapixels")
+            raise OffstageError("Expected a PNG up to 16 megapixels")
         frame.load()
 
 
@@ -80,7 +80,7 @@ class Session:
     def start(self, mode="headless", scene="", model="", paused=True):
         with self._lock:
             if self._process is not None:
-                raise BridgeError("Stop the current game before starting another")
+                raise OffstageError("Stop the current game before starting another")
             if mode not in MODES or (scene and model):
                 raise ValueError("Choose a valid mode and at most one of scene or model")
             if scene:
@@ -88,10 +88,10 @@ class Session:
             if model:
                 resource(self.project, model, True)
                 resource(self.project, VIEWER)
-            if not (self.project / "addons/godot_ai_bridge/runtime.gd").is_file():
-                raise BridgeError("Install and enable Godot AI Bridge in Project Settings > Plugins")
+            if not (self.project / "addons/godot_offstage/runtime.gd").is_file():
+                raise OffstageError("Install and enable Godot Offstage in Project Settings > Plugins")
             self._serial = 0
-            self._temp = tempfile.TemporaryDirectory(prefix="godot-bridge-")
+            self._temp = tempfile.TemporaryDirectory(prefix="godot-offstage-")
             self.directory = Path(self._temp.name)
             try:
                 (self.directory / "save").mkdir()
@@ -104,19 +104,19 @@ class Session:
                     cmd.extend(["--windowed", "--resolution", "1280x720", "--max-fps", "60"])
                 if scene or model:
                     cmd.append(VIEWER if model else scene)
-                cmd.extend(["--", "--bridge-session", str(self.directory),
+                cmd.extend(["--", "--offstage-session", str(self.directory),
                             "--save-dir", str(self.directory / "save")])
                 if paused:
-                    cmd.append("--bridge-paused")
+                    cmd.append("--offstage-paused")
                 if model:
-                    cmd.extend(["--bridge-model", model])
+                    cmd.extend(["--offstage-model", model])
                 self._process = launch(cmd, self.project, mode == "private")
                 ready = self._receive("ready.json", self.timeout)
                 if ready.get("protocol") != 1 or ready.get("headless") != (mode == "headless"):
-                    raise BridgeError("Unexpected bridge version or display mode")
+                    raise OffstageError("Unexpected add-on version or display mode")
                 if model and ready.get("viewer", {}).get("model_path") != model:
                     error = ready.get("viewer", {}).get("error", "Model failed to load")
-                    raise BridgeError(f"{error} {self.logs(10)}")
+                    raise OffstageError(f"{error} {self.logs(10)}")
                 self._hz = max(1, ready.get("physics_hz", 60))
                 self._last = (mode, scene, model, paused)
                 return ready
@@ -127,14 +127,14 @@ class Session:
     def restart(self):
         with self._lock:
             if self._last is None:
-                raise BridgeError("Start a game first")
+                raise OffstageError("Start a game first")
             self.stop()
             return self.start(*self._last)
 
     def logs(self, lines=40):
         with self._lock:
             if self.directory is None:
-                raise BridgeError("No active session")
+                raise OffstageError("No active session")
             file = self.directory / "game.log"
             if not file.exists():
                 return ""
@@ -148,12 +148,12 @@ class Session:
         while not path.is_file():
             code = self._process.poll()
             if code is not None:
-                raise BridgeError(f"Godot exited with code {code}. {self.logs(10)}")
+                raise OffstageError(f"Godot exited with code {code}. {self.logs(10)}")
             if time.monotonic() >= deadline:
-                raise BridgeError(f"Timeout waiting for {name}. Is the plugin enabled? {self.logs(10)}")
+                raise OffstageError(f"Timeout waiting for {name}. Is the plugin enabled? {self.logs(10)}")
             time.sleep(0.008)
         if path.stat().st_size > 4 * 1024 * 1024:
-            raise BridgeError("Bridge reply exceeds 4 MiB")
+            raise OffstageError("Reply exceeds 4 MiB")
         reply = json.loads(patient(lambda: path.read_text(encoding="utf-8"), deadline))
         patient(path.unlink, deadline)
         return reply
@@ -161,7 +161,7 @@ class Session:
     def command(self, op, **args):
         with self._lock:
             if self._process is None:
-                raise BridgeError("Start a game first")
+                raise OffstageError("Start a game first")
             serial = self._serial + 1
             payload = json.dumps({"id": serial, "op": op, "args": args}, allow_nan=False)
             if len(payload) > 65536:
@@ -176,14 +176,14 @@ class Session:
                     deadline += min(600, max(0, args["ticks"])) / self._hz
                 reply = self._receive("reply.json", deadline)
                 if reply.get("id") != serial or not isinstance(reply.get("result"), dict):
-                    raise BridgeError("Mismatched command reply")
+                    raise OffstageError("Mismatched command reply")
             except BaseException:
                 # A timed-out input may already have run. Never replay it.
                 self._close()
                 raise
             result = reply["result"]
             if "error" in result:
-                raise BridgeError(result["error"])
+                raise OffstageError(result["error"])
             return result
 
     def capture(self):
@@ -191,10 +191,10 @@ class Session:
             result = self.command("capture")
             expected = f"frame_{self._serial}.png"
             if result.get("file") != expected:
-                raise BridgeError("Unexpected screenshot name")
+                raise OffstageError("Unexpected screenshot name")
             path = self.directory / expected
             if path.is_symlink() or path.stat().st_size > 24 * 1024 * 1024:
-                raise BridgeError("Invalid image file")
+                raise OffstageError("Invalid image file")
             data = path.read_bytes()
             path.unlink()
             verify_png(data)
@@ -219,7 +219,7 @@ class Session:
                     self.command("quit")
                 code = self._process.wait(3)
                 return {"stopped": True, "exit_code": code, "log_tail": self.logs(8)}
-            except (BridgeError, subprocess.TimeoutExpired) as exc:
+            except (OffstageError, subprocess.TimeoutExpired) as exc:
                 return {"stopped": True, "warning": str(exc)}
             finally:
                 self._close()

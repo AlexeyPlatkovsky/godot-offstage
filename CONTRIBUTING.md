@@ -7,7 +7,7 @@ Start from the repository root. Install the standard Godot 4.8 editor, Python 3.
 ```powershell
 $env:GODOT_BIN = 'D:\godot\4.8-stable\Godot_v4.8-stable_win64.exe'
 uv sync --locked
-$env:BRIDGE_GPU = '1'
+$env:OFFSTAGE_GPU = '1'
 uv run --locked python -m unittest discover -s tests -v
 uv run --locked python examples/client.py --mode private
 uv run --locked python tools/package.py
@@ -21,10 +21,11 @@ Open the three files under `artifacts/`. The lab should show a centered rover an
 | --- | --- | --- |
 | `test_session`, `test_process` | Python dependencies | Paths, malformed results, timeouts, cleanup, desktop identity |
 | `test_package`, `test_install` | Python, Godot for integration | Reproducible ZIP, independent project, editor enable and disable, GLB import and rigid body steps |
+| `test_setup` | Python dependencies, Godot and GPU for the live case | Project settings, client configuration, upgrades, first run |
 | `test_engine` | `GODOT_BIN` | Lab state, input, cameras, animation poses, pause, restart and errors |
 | `test_mcp` | SDK, Godot for live calls | Initialization, schemas, tool results and error recovery over stdio |
 | `test_embedded` | Python dependencies, macOS and Godot for live cases | Editor connection, hidden window, focus, script errors, frame size |
-| GPU cases | Windows or macOS, `GODOT_BIN`, `BRIDGE_GPU=1` | Real model and game captures, image transport, camera changes |
+| GPU cases | Windows or macOS, `GODOT_BIN`, `OFFSTAGE_GPU=1` | Real model and game captures, image transport, camera changes |
 | `test_docs` | Python dependencies and LFS images | Local links, tool coverage and configuration examples |
 
 With `GODOT_BIN` unset, engine-dependent checks skip explicitly. CI runs the portable subset on Windows and Linux and everything on macOS with a real engine. Run the GPU cases on a Windows machine before a release. Review the skipped tests.

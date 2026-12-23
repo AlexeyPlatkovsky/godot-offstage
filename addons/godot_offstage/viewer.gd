@@ -1,6 +1,6 @@
 extends Node3D
 
-const MODEL_FLAG := "--bridge-model"
+const MODEL_FLAG := "--offstage-model"
 const MODEL_EXTENSIONS := ["glb", "gltf", "tscn", "scn"]
 const FRAME_FILL := 0.82
 const DEFAULT_YAW := 35.0

@@ -97,7 +97,7 @@ func _build_hud() -> void:
 
 	var title := _region(root, Vector2.ZERO, Rect2(52, 40, 380, 112))
 	_block(title, Rect2(0, 9, 17, 3), ACCENT)
-	_label(title, "GODOT AI BRIDGE", Vector2(26, 0), 15, ACCENT)
+	_label(title, "GODOT OFFSTAGE", Vector2(26, 0), 15, ACCENT)
 	_label(title, "Rover Lab", Vector2(0, 26), 48, INK)
 	_label(title, "Robotics calibration bay", Vector2(2, 86), 16, SUBTLE)
 
