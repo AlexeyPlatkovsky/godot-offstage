@@ -9,7 +9,8 @@ import tempfile
 import unittest
 from zipfile import ZipFile
 
-from offstage.session import Session
+from offstage.install import closing_crash
+from offstage.session import Session, editor_binary
 from tools.package import build
 
 ENGINE = os.getenv("GODOT_BIN")
@@ -62,10 +63,13 @@ class PluginInstallTests(unittest.TestCase):
 
             def editor(*flags):
                 log = root / "probe.log"
-                cmd = [ENGINE, "--headless", "--path", str(root), "--log-file", str(log),
+                cmd = [editor_binary(Path(ENGINE)), "--headless", "--path", str(root), "--log-file", str(log),
                        *flags, "--", "--save-dir", str(root / "save")]
-                subprocess.run(cmd, cwd=root, timeout=60, check=True, capture_output=True)
+                run = subprocess.run(cmd, cwd=root, timeout=60, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
                 text = log.read_text(encoding="utf-8")
+                # The log file does not contain the crash. Only the console output does.
+                if "--import" not in flags or not closing_crash(run.stdout.decode("utf-8", "replace")):
+                    self.assertEqual(run.returncode, 0, text)
                 self.assertNotIn("ERROR:", text, text)
                 return text
 

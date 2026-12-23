@@ -4,7 +4,7 @@
 
 A Godot 4.8 add-on, a local MCP server and an agent skill. Works with Claude Code, Codex and other MCP clients. Windows, with experimental macOS support. MIT licensed.
 
-**Version 0.2.0** for Godot 4.8 · [What changed](CHANGELOG.md)
+**Version 0.2.1** for Godot 4.8 · [What changed](CHANGELOG.md)
 
 ![Rover Lab in standby, captured by the MCP screenshot tool](docs/images/lab.png)
 
@@ -39,6 +39,8 @@ Follow these steps when a user asks you to set up Godot Offstage in their projec
    uv run --locked python -m offstage.install --project "PATH/TO/GAME" --godot "PATH/TO/GODOT" --check
    ```
 
+   For a C# project run `dotnet build` in it first: the import does not compile scripts. A `note:` line about a crash while closing is harmless. Godot 4.8 can crash on exit after it has finished an import.
+
    A `PROBLEM` line means an error in the game log or a write to the real saves during startup. Errors may have been there before you came, so tell the user instead of hiding them. Saves written later, for example at a checkpoint, are not covered: check that in the code.
 
    Open the picture, make sure it shows the game, and show it to the user. A black frame can be a loading screen.
@@ -48,7 +50,7 @@ In the next session follow the installed skill.
 
 ## Try the demo
 
-Tested on Windows 11 with the standard Godot 4.8 stable editor. macOS support is written from the engine source and has not been run on a real Mac yet. [Reports are welcome](https://github.com/AlexeyPlatkovsky/godot-offstage/issues). Use Python 3.11+ and [uv](https://docs.astral.sh/uv/getting-started/installation/). Install [Git LFS](https://git-lfs.com/) for the documentation images. Run the following from this checkout. Change the path to your regular editor.
+Version 0.2.0 was tested on Windows 11 with the standard Godot 4.8 stable editor. Version 0.2.1 was tested on one Mac, an Apple M5 Pro with macOS 27.2, with the standard and the .NET editor. macOS support stays experimental for now. [Reports are welcome](https://github.com/AlexeyPlatkovsky/godot-offstage/issues). Use Python 3.11+ and [uv](https://docs.astral.sh/uv/getting-started/installation/). Install [Git LFS](https://git-lfs.com/) for the documentation images. Run the following from this checkout. Change the path to your regular editor.
 
 Windows, in PowerShell:
 
@@ -82,7 +84,7 @@ Open `artifacts/lab.png`, `artifacts/detail.png` and `artifacts/studio.png`. To 
 | `private` | Out of sight | GPU rendering and screenshots without taking focus |
 | `windowed` | Visible on your desktop | Interactive debugging and captures |
 
-Private mode still uses the GPU and needs a logged-in desktop session. On Windows the game opens on a separate desktop. On macOS, still untested, it uses the engine's own embedded mode, the one that places a running game inside the editor, and has no window at all. [How it works](docs/architecture.md#private-mode). It never retries with a visible window. Linux has headless and windowed modes only, and its live game tests have not been run.
+Private mode still uses the GPU and needs a logged-in desktop session. On Windows the game opens on a separate desktop. On macOS it uses the engine's own embedded mode, the one that places a running game inside the editor, and has no window at all. [How it works](docs/architecture.md#private-mode). It never retries with a visible window. Do not use it for [performance numbers](docs/tools.md#timing-and-input). Linux has headless and windowed modes only, and its live game tests have not been run.
 
 ## Try it with an agent
 

@@ -12,16 +12,17 @@ import struct
 import tempfile
 import threading
 
-STRING, ARRAY, BYTES = 4, 28, 29  # Variant type numbers in Godot's binary serialization.
+INT, STRING, ARRAY, BYTES = 2, 4, 28, 29  # Variant type numbers in Godot's binary serialization.
+MAIN_THREAD = 1  # Godot drops a message for a thread it does not know.
 
 
 def packet(command: str, payload: bytes) -> bytes:
-    """Encode [command, [PackedByteArray]] with the length prefix of the remote debugger."""
+    """Encode [command, thread, [PackedByteArray]] with the length prefix of the remote debugger."""
 
     def blob(kind, data):
         return struct.pack("<II", kind, len(data)) + data + b"\0" * (-len(data) % 4)
 
-    body = struct.pack("<II", ARRAY, 2) + blob(STRING, command.encode())
+    body = struct.pack("<II", ARRAY, 3) + blob(STRING, command.encode()) + struct.pack("<Ii", INT, MAIN_THREAD)
     body += struct.pack("<II", ARRAY, 1) + blob(BYTES, payload)
     return struct.pack("<I", len(body)) + body
 
@@ -51,7 +52,7 @@ class EditorLink:
 
     def flags(self) -> list[str]:
         # A script error must not stop the game: nobody can press Continue in this editor.
-        # An unhosted layer has no display to wait for, so vertical sync stays off.
+        # Nobody displays the layer, so vertical sync stays off. macOS still paces the frames, see docs/architecture.md.
         return ["--embedded", "--remote-debug", "unix://" + self.path, "--wid", "1",
                 "--editor-pid", str(os.getpid()), "--ignore-error-breaks", "--skip-breakpoints",
                 "--disable-vsync"]

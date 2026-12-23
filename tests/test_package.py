@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from zipfile import ZipFile
 
-from offstage.session import Session
+from offstage.session import Session, editor_binary
 from tools.package import build
 
 ENGINE = os.getenv("GODOT_BIN")
@@ -40,7 +40,7 @@ class ArchiveTests(unittest.TestCase):
                 '[gd_scene format=3]\n[node name="Outside" type="Node2D"]\n'
                 '[node name="Lens" type="Camera2D" parent="."]\n'
                 '[node name="Ball" type="RigidBody3D" parent="."]\n', encoding="utf-8")
-            ordinary = subprocess.run([ENGINE, "--headless", "--path", str(root), "--quit-after", "5",
+            ordinary = subprocess.run([editor_binary(Path(ENGINE)), "--headless", "--path", str(root), "--quit-after", "5",
                                        "--", "--save-dir", str(root / "save")],
                                       cwd=root, timeout=15, capture_output=True)
             self.assertEqual(ordinary.returncode, 0)

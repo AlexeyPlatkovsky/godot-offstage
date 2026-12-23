@@ -13,7 +13,7 @@ uv run --locked python examples/client.py --mode private
 uv run --locked python tools/package.py
 ```
 
-On macOS export the same two variables in the shell. Add `--with pyobjc-framework-Quartz` to the test command to check that private mode opens no window.
+On macOS export the same two variables in the shell. Add `--with pyobjc-framework-Quartz` to the test command to check that private mode opens no window. One of these tests opens a visible window for a moment to prove that the check can see one.
 
 Open the three files under `artifacts/`. The lab should show a centered rover and a cyan standby beacon. The close view should show the orange active beacon after movement. The studio should show the full robot, including both feet and the antenna.
 
@@ -28,7 +28,7 @@ Open the three files under `artifacts/`. The lab should show a centered rover an
 | GPU cases | Windows or macOS, `GODOT_BIN`, `OFFSTAGE_GPU=1` | Real model and game captures, image transport, camera changes |
 | `test_docs` | Python dependencies and LFS images | Local links, tool coverage and configuration examples |
 
-With `GODOT_BIN` unset, engine-dependent checks skip explicitly. CI runs the portable subset on Windows and Linux. It has no macOS job. Run the GPU cases on a Windows machine before a release. macOS stays experimental until the full suite passes on a real Mac. Review the skipped tests.
+With `GODOT_BIN` unset, engine-dependent checks skip explicitly. CI runs the portable subset on Windows and Linux. It has no macOS job. Run the GPU cases on a Windows machine before a release. macOS stays experimental until the full suite, including the test with a visible window, passes on a real Mac. Review the skipped tests.
 
 ## Updating the project
 

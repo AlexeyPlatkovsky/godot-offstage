@@ -66,5 +66,6 @@ Use a separate session for the studio.
 - `step` counts physics updates. It does not count render frames. UI tweens, real-time clocks and nodes that run while paused can advance independently. If game code pauses itself, inspect state before issuing another command.
 - Held actions use [Godot Input.action_press](https://docs.godotengine.org/en/stable/classes/class_input.html#class-input-method-action-press). Polling works with `is_action_pressed` and `get_axis`. Code relying solely on raw events, mouse motion or `_input` may need a project-specific adapter.
 - Advance one empty tick between two presses when the game detects edges by polling. Holding an already pressed action is rejected.
+- Private mode is no benchmark. The server caps it at 60 FPS, and on macOS the engine adds its own limit and reports too much GPU time. [Details and a workaround](architecture.md#frame-rate-on-macos).
 - Headless mode uses a fixed 60 FPS simulation clock. A game's physics rate is independent. Do not use headless FPS as a performance benchmark or assume repeatability for unseeded games.
 - A valid screenshot can be solid black during a transition. Inspect the image and game state before judging visual correctness.

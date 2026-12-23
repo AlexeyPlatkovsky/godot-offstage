@@ -1,6 +1,6 @@
 [project]
 name = "godot-offstage"
-version = "0.2.0"
+version = "0.2.1"
 description = "Local MCP tools for running, observing and testing Godot scenes"
 requires-python = ">=3.11"
 dependencies = ["mcp>=1.14,<2", "pillow>=11.3", "pywin32>=308; sys_platform == 'win32'"]

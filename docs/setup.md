@@ -2,7 +2,7 @@
 
 ## Choose the target
 
-Use the standard Godot 4.8 editor executable. The Python server launches a game with this executable and needs to own the process until it exits. On Windows the console wrapper and shell scripts are rejected. On macOS give either `Godot.app` or the executable inside it. Do not use an export template.
+Use the Godot 4.8 editor executable, for a C# project the .NET one. The .NET editor was tested on macOS only. The Python server launches a game with this executable and needs to own the process until it exits. On Windows the console wrapper and shell scripts are rejected. On macOS give either `Godot.app` or the executable inside it. Do not use an export template.
 
 | Setting | Example | Purpose |
 | --- | --- | --- |
@@ -72,6 +72,7 @@ Resolve paths before reading any profile, including in autoloads. Starting pause
 | A model cannot load | Import it in Godot first. Use a `res://` path and a 3D root with visible geometry. |
 | A screenshot fails | Use `private` on Windows and macOS or manually select `windowed`. Check graphics driver support. Headless rendering produces no pixels. |
 | The actor did not move | Check its input map, paused state, collisions and polling code. Raw keyboard handlers do not receive action presses. |
+| `--check` cannot find a C# class | Run `dotnet build` in the project first. The import does not compile scripts. |
 | The process exits early | Check the returned log tail. Reopen the project directly only if it is safe to use its normal saves. |
 | Windows denies a private desktop or job | Run in an interactive desktop session with permission to create a desktop and a child job. The launcher will not switch to visible mode. |
 | macOS blocks Godot at first launch | Open the app once from Finder and confirm it. Offstage cannot answer a system dialog. |

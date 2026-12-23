@@ -1,5 +1,6 @@
 """The stand-in editor for private mode on macOS, with a fake game and then with the real one."""
 
+from importlib.util import find_spec
 import io
 import os
 from pathlib import Path
@@ -30,10 +31,10 @@ func _physics_process(_delta: float) -> void:
 
 class EditorLinkTests(unittest.TestCase):
     def test_packet_matches_var_to_bytes(self):
-        # var_to_bytes(["ab:cde", [PackedByteArray([1, 2, 3])]]) in Godot 4.8, after the length prefix.
-        body = ("1c00000002000000" "0400000006000000" "61623a6364650000"
+        # var_to_bytes(["ab:cde", 1, [PackedByteArray([1, 2, 3])]]) in Godot 4.8, after the length prefix.
+        body = ("1c00000003000000" "0400000006000000" "61623a6364650000" "0200000001000000"
                 "1c00000001000000" "1d00000003000000" "01020300")
-        self.assertEqual(packet("ab:cde", b"\1\2\3").hex(), "2c000000" + body)
+        self.assertEqual(packet("ab:cde", b"\1\2\3").hex(), "34000000" + body)
 
     def test_app_bundle_resolves_to_executable(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -70,21 +71,23 @@ class PrivateMacTests(unittest.TestCase):
         # lsappinfo asks the window server. NSWorkspace needs a run loop to notice a change.
         return subprocess.run(["lsappinfo", "front"], capture_output=True, text=True, check=True).stdout
 
+    def setUp(self):
+        self.session = Session(ROOT, Path(ENGINE))
+        self.addCleanup(self.session.stop)
+
+    @unittest.skipUnless(find_spec("Quartz"), "run with --with pyobjc-framework-Quartz")
     def test_private_game_has_no_window_and_no_focus(self):
-        try:
-            import Quartz  # noqa: F401
-        except ImportError:
-            self.skipTest("run with --with pyobjc-framework-Quartz")
-        with Session(ROOT, Path(ENGINE)) as session:
-            before = self.front()
-            session.start("private")
-            session.capture()
-            self.assertEqual(self.windows(session), [])
-            self.assertEqual(self.front(), before)
-            session.stop()
-            # The same probe has to notice an ordinary game, or the checks above prove nothing.
-            session.start("windowed")
-            self.assertTrue(self.windows(session))
+        before = self.front()
+        self.session.start("private")
+        self.session.capture()
+        self.assertEqual(self.windows(self.session), [])
+        self.assertEqual(self.front(), before)
+
+    @unittest.skipUnless(find_spec("Quartz"), "run with --with pyobjc-framework-Quartz")
+    def test_window_probe_notices_an_ordinary_game(self):
+        # Without this the check above could pass by seeing nothing at all. It opens a visible window.
+        self.session.start("windowed")
+        self.assertTrue(self.windows(self.session))
 
     def test_script_error_and_disabled_hidpi(self):
         with tempfile.TemporaryDirectory(prefix="offstage broken ") as folder:

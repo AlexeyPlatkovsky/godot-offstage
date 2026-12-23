@@ -59,10 +59,27 @@ macOS and Linux start the game in its own process group. A small guard process w
 
 On Windows the launcher sets `STARTUPINFO.lpDesktop` before any game window can be created. The input desktop is never switched.
 
-On macOS the launcher starts Godot with `--embedded`. This path follows the Godot 4.8 source and has not been run on a real Mac yet. The editor uses this mode to show a running game inside its own window, so the game process has no window or Dock icon and does not activate. It renders into a layer that nobody displays. Godot requires an editor on the other end, and `offstage/embedded.py` takes that role:
+On macOS the launcher starts Godot with `--embedded`. The editor uses this mode to show a running game inside its own window, so the game process has no window or Dock icon and does not activate. It renders into a layer that nobody displays. Godot requires an editor on the other end, and `offstage/embedded.py` takes that role:
 
 - It listens on a Unix socket in a directory only the current user can open. There is no network port.
 - It sets the display scale to 1. Otherwise Godot assumes a Retina screen and halves the frame of a project that disables HiDPI.
 - It reads and discards debugger messages. Script errors still reach the game log and do not pause the game.
 
 `OS.has_feature("embedded_in_editor")` and `Engine.is_embedded_in_editor()` return true in this mode. A game that changes its behavior there will do so here too. Requests to resize the window or change its mode are ignored. `--embedded` is internal to the engine, so check it when moving to another Godot version.
+
+This mode was tested with Godot 4.8 stable on one Mac, an Apple M5 Pro with macOS 27.2: real frames, no window and no change of focus.
+
+### Frame rate on macOS
+
+Do not take performance numbers from private mode as it is. The server passes `--max-fps 60`. Without that cap the tested Mac still presented exactly 120 frames per second despite `--disable-vsync`, and the measured GPU time was too high: about 5.3 ms against 1.85 ms for the same game in a window.
+
+A game that has to be measured out of sight can detach its main viewport from the screen itself:
+
+```gdscript
+var root := get_tree().root.get_viewport_rid()
+Engine.max_fps = 0
+RenderingServer.viewport_set_update_mode(root, RenderingServer.VIEWPORT_UPDATE_ALWAYS)
+RenderingServer.viewport_attach_to_screen(root, Rect2(), DisplayServer.INVALID_SCREEN)
+```
+
+That game then ran at 537 frames per second with the same GPU time as in a window, and screenshots keep working. The add-on does not do this on its own, because it changes how the game presents its frames and Offstage is a tool for checks, not for benchmarks.

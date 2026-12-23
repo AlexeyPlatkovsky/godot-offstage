@@ -4,6 +4,21 @@ All notable changes are listed here, newest first. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-23
+
+First version that was run on a real Mac: an Apple M5 Pro with macOS 27.2 and Godot 4.8 stable. macOS support stays experimental.
+
+### Fixed
+
+- Private mode on macOS no longer logs `Condition "cmd.size() != 3" is true` in every game. Godot ignored the display settings because of it, and a project with HiDPI turned off rendered at half size.
+- The setup check no longer fails when Godot finishes the import and then crashes while closing. It reports a note instead. A failed import still stops the check, now with Godot's last output.
+- The tests accept `Godot.app` as `GODOT_BIN` everywhere.
+
+### Documentation
+
+- Private mode must not be used for performance numbers. The architecture guide explains why and shows a workaround.
+- C# projects need `dotnet build` before the setup check.
+
 ## [0.2.0] - 2026-12-23
 
 ### Added

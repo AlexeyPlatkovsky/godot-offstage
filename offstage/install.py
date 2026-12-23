@@ -166,11 +166,35 @@ def written_saves(folder: Path, since: float) -> list[str]:
     return sorted(found)
 
 
+def closing_crash(output: str) -> bool:
+    """Tell Godot 4.8 crashing on exit after a finished import from an import that failed.
+
+    A rescan of the files can still run in a thread while the editor closes. It then asks the deleted
+    EditorNode for its mode. The editor closes only after the first scan, which includes the import.
+    """
+    text = re.sub(r"\x1b\[[0-9;]*m", "", output)
+    signs = ("[ DONE ] loading_editor_layout", "at: is_cmdline_mode (editor/editor_node.cpp",
+             "Program crashed with signal 11")
+    return all(sign in text for sign in signs) and "Error importing" not in text
+
+
+def import_assets(project: Path, godot: Path) -> list[str]:
+    """Import and return notes for the report."""
+    run = subprocess.run([godot, "--headless", "--path", project, "--import"], cwd=project, timeout=600,
+                         stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    if run.returncode == 0:
+        return []
+    output = run.stdout.decode("utf-8", "replace")
+    if closing_crash(output):
+        return ["note: Godot finished the import and then crashed while closing. The imported files are complete"]
+    raise InstallError(f"The import ended with exit code {run.returncode}. Last output:\n"
+                       + "\n".join(output.splitlines()[-20:]))
+
+
 def check(project: Path, godot: Path, output: Path) -> tuple[list[str], list[str]]:
     """Import, then start the game headless and out of sight. This runs the project's own code."""
     since = time.time()
-    subprocess.run([godot, "--headless", "--path", project, "--import"], cwd=project, timeout=600,
-                   check=True, stdin=subprocess.DEVNULL, capture_output=True)
+    notes = import_assets(project, godot)
     done, problems = [], []
 
     def errors(session, mode):
@@ -196,7 +220,7 @@ def check(project: Path, godot: Path, output: Path) -> tuple[list[str], list[str
     problems += [f"real save changed: {state['user_dir']}/{name}" for name in saves]
     if not saves:
         done.append("saves: nothing written to the real user:// during startup")
-    return done, problems
+    return done + notes, problems
 
 
 def main() -> int:

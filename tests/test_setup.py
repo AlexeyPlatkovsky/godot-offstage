@@ -3,15 +3,17 @@
 import json
 import os
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import time
 import tomllib
 import unittest
+from unittest import mock
 
 from PIL import Image
 
-from offstage.install import ADDON, AUTOLOAD, PLUGIN, InstallError, check, enable, install, written_saves
+from offstage.install import ADDON, AUTOLOAD, PLUGIN, InstallError, check, enable, import_assets, install, written_saves
 from offstage.session import editor_binary
 
 ENGINE = os.getenv("GODOT_BIN")
@@ -35,6 +37,42 @@ enabled=PackedStringArray("res://addons/other/plugin.cfg")
 
 anti_aliasing/quality/msaa_3d=2
 """
+
+# Shortened output of Godot 4.8 on macOS.
+IMPORTED = "\x1b[92m[ DONE ]\x1b[39m \x1b[1mreimport\x1b[22m\n\x1b[0m\n"
+CLOSING = "\x1b[92m[ DONE ]\x1b[39m \x1b[1mloading_editor_layout\x1b[22m\n\x1b[0m\n"
+LATE_CALL = ('ERROR: Parameter "singleton" is null.\n'
+             "   at: is_cmdline_mode (editor/editor_node.cpp:6811)\n\n")
+CRASH = "handle_crash: Program crashed with signal 11\n"
+BAD_ASSET = "ERROR: Error importing 'res://bad.png'.\n"
+
+
+class ImportExitTests(unittest.TestCase):
+    def run_import(self, code, output):
+        done = subprocess.CompletedProcess([], code, output.encode())
+        with mock.patch("offstage.install.subprocess.run", return_value=done):
+            return import_assets(Path("game"), Path("godot"))
+
+    def test_clean_import_has_no_note(self):
+        self.assertEqual(self.run_import(0, IMPORTED + CLOSING), [])
+
+    def test_crash_after_a_finished_import_is_a_note(self):
+        # A shell reports the abort as 134 and Python as -6.
+        for code in (-6, 134):
+            notes = self.run_import(code, IMPORTED + CLOSING + LATE_CALL + CRASH)
+            self.assertEqual(len(notes), 1)
+            self.assertIn("crashed while closing", notes[0])
+
+    def test_other_failures_stay_fatal(self):
+        for name, code, output in [
+            ("crash during the import", -6, LATE_CALL + CRASH),
+            ("another crash while closing", -6, IMPORTED + CLOSING + CRASH),
+            ("error without a crash", 1, IMPORTED + CLOSING + LATE_CALL),
+            ("broken asset", -6, BAD_ASSET + IMPORTED + CLOSING + LATE_CALL + CRASH),
+            ("no output", 1, ""),
+        ]:
+            with self.subTest(name), self.assertRaisesRegex(InstallError, f"exit code {code}"):
+                self.run_import(code, output)
 
 
 class SetupTests(unittest.TestCase):
