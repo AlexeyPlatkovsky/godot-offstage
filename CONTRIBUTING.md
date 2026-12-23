@@ -36,5 +36,6 @@ With `GODOT_BIN` unset, engine-dependent checks skip explicitly. CI runs the por
 - Keep the add-on directory self-contained. Do not hardcode the demo path or assume the target project's renderer, save layout or input names.
 - Keep terminal diagnostics on stderr. MCP owns stdout.
 - Regenerate the example PNGs from the working demo with `uv run --locked python examples/client.py --mode private --output docs/images`. Inspect every image. Avoid editing captures by hand.
-- For dependency changes update `pyproject.toml` and run `uv lock`. For releases keep the version in sync with `plugin.cfg` and update [the changelog](CHANGELOG.md).
+- For dependency changes update `pyproject.toml` and run `uv lock`.
+- Add every notable change to `Unreleased` in [the changelog](CHANGELOG.md). For a release, move those entries under the new number and date, and set the same number in `pyproject.toml`, `plugin.cfg` and `README.md`. Run `uv lock`. A test compares all of them. Tag the commit `vX.Y.Z`.
 - The package command writes a deterministic ZIP to `dist/`. Inspect its contents and test a clean install. The archive excludes the server, lab, tests and local caches.

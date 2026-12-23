@@ -4,6 +4,8 @@
 
 A Godot 4.8 add-on, a local MCP server and an agent skill. Works with Claude Code, Codex and other MCP clients. Windows and macOS. MIT licensed.
 
+**Version 0.2.0** for Godot 4.8 · [What changed](CHANGELOG.md)
+
 ![Rover Lab in standby, captured by the MCP screenshot tool](docs/images/lab.png)
 
 The agent can start the game, hold inputs for an exact number of physics ticks, read node properties, switch cameras, pose animated models and receive real rendered frames. The game takes no focus and no screen space while you keep working.
@@ -118,5 +120,14 @@ The server controls the game process it launches. It cannot attach to a running 
 | [Architecture](docs/architecture.md) | Message sequence, stepping, rendering and lifecycle |
 | [Contributing](CONTRIBUTING.md) | Test matrix, screenshots and packaging |
 | [Agent guide](AGENTS.md) | Instructions for coding agents and MCP users |
+
+## Versions
+
+| Offstage | Godot | Hidden rendering |
+| --- | --- | --- |
+| 0.2 | 4.8 | Windows, macOS |
+| 0.1 | 4.8 | Windows |
+
+Versions follow [Semantic Versioning](https://semver.org/). Before 1.0 a new minor version can break things, and [the changelog](CHANGELOG.md) says how to move over. The add-on in your game and this checkout must have the same version. To update, stop the running game, pull this repository, repeat the install command with `--upgrade` and restart the agent session.
 
 [MIT license](LICENSE) · [Security and privacy](SECURITY.md) · [Release notes](CHANGELOG.md)

@@ -45,8 +45,18 @@ class DocumentationTests(unittest.TestCase):
             for call in json.loads(example):
                 self.assertIn(call["name"], {tool.name for tool in tools})
 
-    def test_addon_and_server_versions_match(self):
+    def test_versions_match_everywhere(self):
         config = configparser.ConfigParser()
         config.read(ROOT / "addons/godot_offstage/plugin.cfg")
         project = tomllib.loads((ROOT / "pyproject.toml").read_text())
-        self.assertEqual(json.loads(config["plugin"]["version"]), project["project"]["version"])
+        version = project["project"]["version"]
+        self.assertEqual(json.loads(config["plugin"]["version"]), version)
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertEqual(re.findall(r"^\*\*Version (\S+)\*\*", readme, re.MULTILINE), [version])
+        self.assertIn(f"\n| {version.rpartition('.')[0]} |", readme)
+        changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+        releases = re.findall(r"^## \[(\d+\.\d+\.\d+)\] - \d{4}-\d\d-\d\d$", changelog, re.MULTILINE)
+        self.assertEqual(releases[0], version)
+        lock = tomllib.loads((ROOT / "uv.lock").read_text(encoding="utf-8"))
+        locked = [item["version"] for item in lock["package"] if item["name"] == "godot-offstage"]
+        self.assertEqual(locked, [version])
