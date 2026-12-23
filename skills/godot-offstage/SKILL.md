@@ -12,7 +12,7 @@ Check the running game yourself instead of asking the user to look. Never open a
 | Need | Call |
 | --- | --- |
 | State, physics, input, logs | `start_game()`: headless, paused, fast, no images |
-| A picture | `start_game(mode="private")`: real rendering out of sight on Windows and macOS |
+| A picture | `start_game(mode="private")`: real rendering out of sight on Windows, experimental on macOS |
 | One scene | add `scene="res://path.tscn"` |
 | A 3D model or animation | `start_game(mode="private", model="res://path.glb")` |
 

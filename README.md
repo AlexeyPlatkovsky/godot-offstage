@@ -2,7 +2,7 @@
 
 **Let your AI agent play, test and see your Godot game without a window popping up on your screen.**
 
-A Godot 4.8 add-on, a local MCP server and an agent skill. Works with Claude Code, Codex and other MCP clients. Windows and macOS. MIT licensed.
+A Godot 4.8 add-on, a local MCP server and an agent skill. Works with Claude Code, Codex and other MCP clients. Windows, with experimental macOS support. MIT licensed.
 
 **Version 0.2.0** for Godot 4.8 · [What changed](CHANGELOG.md)
 
@@ -48,7 +48,7 @@ In the next session follow the installed skill.
 
 ## Try the demo
 
-Works on Windows and macOS with the standard Godot 4.8 stable editor. Use Python 3.11+ and [uv](https://docs.astral.sh/uv/getting-started/installation/). Install [Git LFS](https://git-lfs.com/) for the documentation images. Run the following from this checkout. Change the path to your regular editor.
+Tested on Windows 11 with the standard Godot 4.8 stable editor. macOS support is written from the engine source and has not been run on a real Mac yet. [Reports are welcome](https://github.com/AlexeyPlatkovsky/godot-offstage/issues). Use Python 3.11+ and [uv](https://docs.astral.sh/uv/getting-started/installation/). Install [Git LFS](https://git-lfs.com/) for the documentation images. Run the following from this checkout. Change the path to your regular editor.
 
 Windows, in PowerShell:
 
@@ -82,7 +82,7 @@ Open `artifacts/lab.png`, `artifacts/detail.png` and `artifacts/studio.png`. To 
 | `private` | Out of sight | GPU rendering and screenshots without taking focus |
 | `windowed` | Visible on your desktop | Interactive debugging and captures |
 
-Private mode still uses the GPU and needs a logged-in desktop session. On Windows the game opens on a separate desktop. On macOS it uses the engine's own embedded mode, the one that places a running game inside the editor, and has no window at all. [How it works](docs/architecture.md#private-mode). It never retries with a visible window. Linux has headless and windowed modes only, and its live game tests have not been run.
+Private mode still uses the GPU and needs a logged-in desktop session. On Windows the game opens on a separate desktop. On macOS, still untested, it uses the engine's own embedded mode, the one that places a running game inside the editor, and has no window at all. [How it works](docs/architecture.md#private-mode). It never retries with a visible window. Linux has headless and windowed modes only, and its live game tests have not been run.
 
 ## Try it with an agent
 
@@ -125,7 +125,7 @@ The server controls the game process it launches. It cannot attach to a running 
 
 | Offstage | Godot | Hidden rendering |
 | --- | --- | --- |
-| 0.2 | 4.8 | Windows, macOS |
+| 0.2 | 4.8 | Windows, macOS (experimental) |
 | 0.1 | 4.8 | Windows |
 
 Versions follow [Semantic Versioning](https://semver.org/). Before 1.0 a new minor version can break things, and [the changelog](CHANGELOG.md) says how to move over. The add-on in your game and this checkout must have the same version. To update, stop the running game, pull this repository, repeat the install command with `--upgrade` and restart the agent session.

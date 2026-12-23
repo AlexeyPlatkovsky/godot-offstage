@@ -28,7 +28,7 @@ Open the three files under `artifacts/`. The lab should show a centered rover an
 | GPU cases | Windows or macOS, `GODOT_BIN`, `OFFSTAGE_GPU=1` | Real model and game captures, image transport, camera changes |
 | `test_docs` | Python dependencies and LFS images | Local links, tool coverage and configuration examples |
 
-With `GODOT_BIN` unset, engine-dependent checks skip explicitly. CI runs the portable subset on Windows and Linux and everything on macOS with a real engine. Run the GPU cases on a Windows machine before a release. Review the skipped tests.
+With `GODOT_BIN` unset, engine-dependent checks skip explicitly. CI runs the portable subset on Windows and Linux. It has no macOS job. Run the GPU cases on a Windows machine before a release. macOS stays experimental until the full suite passes on a real Mac. Review the skipped tests.
 
 ## Updating the project
 

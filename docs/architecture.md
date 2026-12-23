@@ -59,7 +59,7 @@ macOS and Linux start the game in its own process group. A small guard process w
 
 On Windows the launcher sets `STARTUPINFO.lpDesktop` before any game window can be created. The input desktop is never switched.
 
-On macOS the launcher starts Godot with `--embedded`. The editor uses this mode to show a running game inside its own window, so the game process has no window or Dock icon and does not activate. It renders into a layer that nobody displays. Godot requires an editor on the other end, and `offstage/embedded.py` takes that role:
+On macOS the launcher starts Godot with `--embedded`. This path follows the Godot 4.8 source and has not been run on a real Mac yet. The editor uses this mode to show a running game inside its own window, so the game process has no window or Dock icon and does not activate. It renders into a layer that nobody displays. Godot requires an editor on the other end, and `offstage/embedded.py` takes that role:
 
 - It listens on a Unix socket in a directory only the current user can open. There is no network port.
 - It sets the display scale to 1. Otherwise Godot assumes a Retina screen and halves the frame of a project that disables HiDPI.

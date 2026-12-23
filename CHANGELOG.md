@@ -8,11 +8,10 @@ All notable changes are listed here, newest first. The format follows [Keep a Ch
 
 ### Added
 
-- Private mode on macOS. The game renders through Godot's embedded mode without a window.
+- Experimental private mode on macOS, not yet run on a real Mac. The game renders through Godot's embedded mode without a window.
 - An installer and an agent skill, so an AI agent can set up a project from the README.
 - A setup check that takes a first picture and fails on errors in the log or on writes to the real saves.
 - `--godot` and `GODOT_BIN` accept `Godot.app`.
-- CI runs the engine and rendering tests on macOS.
 
 ### Changed
 
