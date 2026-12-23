@@ -51,6 +51,18 @@ The studio instantiates the supplied 3D scene, finds animation players and merge
 
 ## Process ownership
 
-Windows launches the process suspended, assigns it to a kill-on-close job and resumes it. In private mode the launcher also sets `STARTUPINFO.lpDesktop` before any game window can be created. The input desktop is never switched. The job owns child processes too.
+Windows launches the process suspended, assigns it to a kill-on-close job and resumes it. The job owns child processes too.
 
-Other platforms use a normal subprocess with redirected standard streams. Graceful shutdown closes the game. On those platforms a hard kill of the host can leave the game running. A later server cannot attach to it.
+macOS and Linux start the game in its own process group. A small guard process waits on a pipe held by the server. The pipe closes even if the server is killed, and the guard then stops the group.
+
+## Private mode
+
+On Windows the launcher sets `STARTUPINFO.lpDesktop` before any game window can be created. The input desktop is never switched.
+
+On macOS the launcher starts Godot with `--embedded`. The editor uses this mode to show a running game inside its own window, so the game process has no window or Dock icon and does not activate. It renders into a layer that nobody displays. Godot requires an editor on the other end, and `bridge/embedded.py` takes that role:
+
+- It listens on a Unix socket in a directory only the current user can open. There is no network port.
+- It sets the display scale to 1. Otherwise Godot assumes a Retina screen and halves the frame of a project that disables HiDPI.
+- It reads and discards debugger messages. Script errors still reach the game log and do not pause the game.
+
+`OS.has_feature("embedded_in_editor")` and `Engine.is_embedded_in_editor()` return true in this mode. A game that changes its behavior there will do so under the bridge. Requests to resize the window or change its mode are ignored. `--embedded` is internal to the engine, so check it when moving to another Godot version.

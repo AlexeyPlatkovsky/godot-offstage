@@ -66,7 +66,7 @@ class ProtocolTests(unittest.TestCase):
             await call("select_camera", path="DetailCamera")
             self.assertNotIn("ERROR:", await call("game_log"))
             self.assertEqual((await call("stop_game"))["exit_code"], 0)
-            gpu = os.name == "nt" and os.getenv("BRIDGE_GPU") == "1"
+            gpu = sys.platform in ("win32", "darwin") and os.getenv("BRIDGE_GPU") == "1"
             await call("start_game", model="res://demo/rover.tscn", mode="private" if gpu else "headless")
             await call("orbit_model", yaw=-30, pitch=25)
             await call("seek_animation", path="Model/AnimationPlayer", clip="idle", seconds=0.3)

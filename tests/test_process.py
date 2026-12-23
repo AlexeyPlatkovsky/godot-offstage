@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
+import time
 import unittest
 from pathlib import Path
 
@@ -56,7 +58,28 @@ raise SystemExit(0 if ok and value.value.startswith("GodotBridge-") else 9)
         finally:
             child.close()
 
-    @unittest.skipIf(sys.platform == "win32", "non-Windows behavior")
+    @unittest.skipIf(sys.platform == "win32", "Windows uses a job object")
+    def test_game_dies_with_a_killed_host(self) -> None:
+        host_code = """
+import sys, time
+from pathlib import Path
+from bridge.process import launch
+game = launch([sys.executable, "-c", "import time; time.sleep(60)"], Path.cwd(), False)
+print(game.child.pid, flush=True)
+time.sleep(60)
+"""
+        root = Path(__file__).resolve().parents[1]
+        with subprocess.Popen([sys.executable, "-c", host_code], cwd=root, stdout=subprocess.PIPE) as host:
+            game = int(host.stdout.readline())
+            os.kill(game, 0)
+            host.kill()
+        deadline = time.monotonic() + 10
+        with self.assertRaises(ProcessLookupError):
+            while time.monotonic() < deadline:
+                os.kill(game, 0)
+                time.sleep(0.05)
+
+    @unittest.skipIf(sys.platform in ("win32", "darwin"), "platforms without a private mode")
     def test_private_desktop_has_no_fallback_on_other_platforms(self) -> None:
         with self.assertRaises(OSError):
             launch([sys.executable, "-c", "pass"], self.cwd, True)

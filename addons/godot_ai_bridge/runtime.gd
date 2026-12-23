@@ -43,9 +43,16 @@ func _process(_delta: float) -> void:
 		if _headless and get_tree().paused:
 			OS.delay_msec(3)
 		return
+	# Windows can briefly refuse access to a file that was just renamed. Try again on the next frame.
+	var stream := FileAccess.open(path, FileAccess.READ)
+	if stream == null:
+		return
+	var text := stream.get_as_text()
+	stream.close()
+	if DirAccess.remove_absolute(path) != OK:
+		return
 	_busy = true
-	var request: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
-	DirAccess.remove_absolute(path)
+	var request: Variant = JSON.parse_string(text)
 	if request is Dictionary and int(request.get("id", 0)) == _serial + 1:
 		_serial += 1
 		var result: Dictionary = await _dispatch(request.op, request.args)

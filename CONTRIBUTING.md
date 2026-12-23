@@ -13,6 +13,8 @@ uv run --locked python examples/client.py --mode private
 uv run --locked python tools/package.py
 ```
 
+On macOS export the same two variables in the shell. Add `--with pyobjc-framework-Quartz` to the test command to check that private mode opens no window.
+
 Open the three files under `artifacts/`. The lab should show a centered rover and a cyan standby beacon. The close view should show the orange active beacon after movement. The studio should show the full robot, including both feet and the antenna.
 
 | Test group | Requirements | Coverage |
@@ -21,10 +23,11 @@ Open the three files under `artifacts/`. The lab should show a centered rover an
 | `test_package`, `test_install` | Python, Godot for integration | Reproducible ZIP, independent project, editor enable and disable, GLB import and rigid body steps |
 | `test_engine` | `GODOT_BIN` | Lab state, input, cameras, animation poses, pause, restart and errors |
 | `test_mcp` | SDK, Godot for live calls | Initialization, schemas, tool results and error recovery over stdio |
-| GPU cases | Windows, `GODOT_BIN`, `BRIDGE_GPU=1` | Real model and game captures, image transport, camera changes |
+| `test_embedded` | Python dependencies, macOS and Godot for live cases | Editor connection, hidden window, focus, script errors, frame size |
+| GPU cases | Windows or macOS, `GODOT_BIN`, `BRIDGE_GPU=1` | Real model and game captures, image transport, camera changes |
 | `test_docs` | Python dependencies and LFS images | Local links, tool coverage and configuration examples |
 
-With `GODOT_BIN` unset, engine-dependent checks skip explicitly. CI runs the portable subset. Review skipped tests before declaring a release. A Windows run skips the check for rejection of private mode on other systems.
+With `GODOT_BIN` unset, engine-dependent checks skip explicitly. CI runs the portable subset on Windows and Linux and everything on macOS with a real engine. Run the GPU cases on a Windows machine before a release. Review the skipped tests.
 
 ## Updating the project
 

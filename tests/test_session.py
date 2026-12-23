@@ -88,6 +88,18 @@ class SessionTests(unittest.TestCase):
         launch.return_value.close.assert_called_once()
         self.assertIsNone(self.game.directory)
 
+    def test_locked_reply_is_read_again(self):
+        self.game.directory = self.root
+        reply = self.root / "reply.json"
+        reply.write_text('{"id":1}', encoding="utf-8")
+        self.game.timeout = 1
+        with patch.object(Path, "read_text", side_effect=[PermissionError, '{"id":1}']):
+            self.assertEqual(self.game._receive("reply.json", 1), {"id": 1})
+        self.assertFalse(reply.exists())
+        with patch.object(Path, "read_text", side_effect=PermissionError), self.assertRaises(PermissionError):
+            reply.touch()
+            self.game._receive("reply.json", 0.02)
+
     def test_frame_validation(self):
         image = Image.new("RGB", (10, 10))
         def encode(fmt):

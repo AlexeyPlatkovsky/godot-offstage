@@ -10,7 +10,9 @@ The client can drive the rover, read its position, switch cameras, pose an anima
 
 ## Quick start
 
-Tested on Windows 11 with the standard Godot 4.8 stable editor, Python 3.13 and Vulkan. Use Python 3.11+ and [uv](https://docs.astral.sh/uv/getting-started/installation/). Install [Git LFS](https://git-lfs.com/) for the documentation images. Run the following in PowerShell from this checkout. Change the path to your regular editor executable.
+Works on Windows and macOS with the standard Godot 4.8 stable editor. Use Python 3.11+ and [uv](https://docs.astral.sh/uv/getting-started/installation/). Install [Git LFS](https://git-lfs.com/) for the documentation images. Run the following from this checkout. Change the path to your regular editor.
+
+Windows, in PowerShell:
 
 ```powershell
 $env:GODOT_BIN = 'D:\godot\4.8-stable\Godot_v4.8-stable_win64.exe'
@@ -18,11 +20,19 @@ uv sync --locked
 uv run --locked python examples/client.py
 ```
 
+macOS, in a terminal:
+
+```sh
+export GODOT_BIN=/Applications/Godot.app
+uv sync --locked
+uv run --locked python examples/client.py
+```
+
 This launches a real MCP server and a headless copy of the demo. The client holds `ui_right` and `ui_accept` for 15 ticks and checks that the rover moved right and the beacon switched on. Expect `ticks = 15`, `activated = true` and an X position near `0.6625`.
 
-To capture the game and model on a separate Windows desktop, run the same example with graphics enabled.
+To capture the game and model without a window on your screen, run the same example with graphics enabled.
 
-```powershell
+```sh
 uv run --locked python examples/client.py --mode private
 ```
 
@@ -31,10 +41,10 @@ Open `artifacts/lab.png`, `artifacts/detail.png` and `artifacts/studio.png`. To 
 | Launch mode | Window | What to test |
 | --- | --- | --- |
 | `headless` (default) | None | Scene state, physics, input and animation data |
-| `private` | Separate Win32 desktop | GPU rendering and screenshots without switching desktops |
+| `private` | Out of sight | GPU rendering and screenshots without taking focus |
 | `windowed` | Visible on your desktop | Interactive debugging and captures |
 
-Private mode still uses the GPU and needs a Windows desktop session. It fails if the private desktop cannot be created. It never retries with a visible window. Other operating systems have no private mode. Headless and windowed code paths on other systems remain unverified.
+Private mode still uses the GPU and needs a logged-in desktop session. On Windows the game opens on a separate desktop. On macOS it uses the engine's own embedded mode, the one that places a running game inside the editor, and has no window at all. [How it works](docs/architecture.md#private-mode). It never retries with a visible window. Linux has headless and windowed modes only, and its live game tests have not been run.
 
 ## Use with an agent
 

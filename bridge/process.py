@@ -1,7 +1,9 @@
-"""Process ownership for ordinary and private Win32 launches."""
+"""Process ownership for ordinary and private launches."""
 
 import os
+import signal
 import subprocess
+import sys
 import uuid
 from pathlib import Path
 
@@ -12,14 +14,37 @@ if os.name == "nt":
     import win32job
     import win32process
     import win32service
+else:
+    from .embedded import EditorLink
 
 
-class ManagedProcess:
-    def __init__(self, cmd, cwd):
-        self.child = subprocess.Popen(
-            cmd, cwd=cwd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
-        )
+# Runs beside the game. The pipe closes when the host dies, even from a hard kill.
+GUARD = """
+import os, signal, sys
+sys.stdin.buffer.read()
+try:
+    os.killpg(int(sys.argv[1]), signal.SIGKILL)
+except OSError:
+    pass
+"""
+
+
+class PosixProcess:
+    """Run the game in its own process group and stop the group together with the host."""
+
+    def __init__(self, cmd, cwd, private=False):
+        self.link = EditorLink() if private else None
+        self.child = self.guard = None
+        quiet = {"stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL, "start_new_session": True}
+        try:
+            if self.link is not None:
+                cmd = [cmd[0], *self.link.flags(), *cmd[1:]]
+            self.child = subprocess.Popen(cmd, cwd=cwd, stdin=subprocess.DEVNULL, **quiet)
+            self.guard = subprocess.Popen([sys.executable, "-I", "-S", "-c", GUARD, str(self.child.pid)],
+                                          stdin=subprocess.PIPE, **quiet)
+        except BaseException:
+            self.close()
+            raise
 
     def poll(self):
         return self.child.poll()
@@ -28,9 +53,22 @@ class ManagedProcess:
         return self.child.wait(timeout=timeout)
 
     def close(self):
-        if self.poll() is None:
-            self.child.kill()
-            self.wait(5)
+        try:
+            if self.child is not None and self.poll() is None:
+                try:
+                    os.killpg(self.child.pid, signal.SIGKILL)
+                except (ProcessLookupError, PermissionError):
+                    pass  # It exited after the poll. macOS denies signals to a zombie's group.
+                self.wait(5)
+        finally:
+            if self.guard is not None:
+                self.guard.kill()
+                self.guard.wait(5)
+                self.guard.stdin.close()
+                self.guard = None
+            if self.link is not None:
+                self.link.close()
+                self.link = None
 
 
 class WindowsProcess:
@@ -100,9 +138,9 @@ class WindowsProcess:
                 self.desktop = None
 
 
-def launch(cmd: list[str], cwd: Path, private: bool) -> ManagedProcess | WindowsProcess:
+def launch(cmd: list[str], cwd: Path, private: bool) -> "PosixProcess | WindowsProcess":
     if os.name == "nt":
         return WindowsProcess(cmd, cwd, private)
-    if private:
-        raise OSError("Private desktops require Windows. Use headless or explicitly select windowed.")
-    return ManagedProcess(cmd, cwd)
+    if private and sys.platform != "darwin":
+        raise OSError("Private mode requires Windows or macOS. Use headless or explicitly select windowed.")
+    return PosixProcess(cmd, cwd, private)

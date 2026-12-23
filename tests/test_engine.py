@@ -43,6 +43,13 @@ class EngineTests(unittest.TestCase):
         self.assertNotIn("ERROR:", self.game.logs(200))
         self.stop_clean()
 
+    def test_many_commands_in_a_row(self):
+        # Windows refused a freshly renamed message about once in a thousand commands.
+        self.game.start()
+        for _ in range(1500):
+            self.game.command("status")
+        self.stop_clean()
+
     def test_validation_does_not_poison_session(self):
         self.game.start()
         with self.assertRaises(BridgeError):
@@ -92,7 +99,8 @@ class EngineTests(unittest.TestCase):
         self.assertNotIn("ERROR:", self.game.logs(200))
         self.stop_clean()
 
-    @unittest.skipUnless(sys.platform == "win32" and os.getenv("BRIDGE_GPU") == "1", "set BRIDGE_GPU=1 on Windows")
+    @unittest.skipUnless(sys.platform in ("win32", "darwin") and os.getenv("BRIDGE_GPU") == "1",
+                         "set BRIDGE_GPU=1 on Windows or macOS")
     def test_private_frames(self):
         self.game.start("private")
         first = self.game.capture()

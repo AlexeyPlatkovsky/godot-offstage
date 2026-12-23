@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0
+
+- Added private mode on macOS. The game renders through Godot's embedded mode without a window.
+- `--godot` and `GODOT_BIN` accept `Godot.app`.
+- On macOS and Linux the game now stops when the server is killed.
+- Fixed sessions on Windows that ended at random with "Mismatched command reply".
+- CI runs the engine and rendering tests on macOS.
+
 ## 0.1.0
 
 Initial local release.

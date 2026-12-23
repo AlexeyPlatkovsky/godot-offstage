@@ -2,19 +2,19 @@
 
 ## Choose the target
 
-Use the standard Godot 4.8 editor executable. The Python server launches a game with this executable and needs to own the process until it exits. On Windows the console wrapper and shell scripts are rejected. Do not use an export template.
+Use the standard Godot 4.8 editor executable. The Python server launches a game with this executable and needs to own the process until it exits. On Windows the console wrapper and shell scripts are rejected. On macOS give either `Godot.app` or the executable inside it. Do not use an export template.
 
 | Setting | Example | Purpose |
 | --- | --- | --- |
 | `uv --directory` | `D:/coding/godot-plugin` | This checkout with `pyproject.toml` and `bridge/` |
-| `--godot` or `GODOT_BIN` | `D:/godot/4.8-stable/Godot_v4.8-stable_win64.exe` | Native editor executable |
+| `--godot` or `GODOT_BIN` | `D:/godot/4.8-stable/Godot_v4.8-stable_win64.exe`, `/Applications/Godot.app` | Native editor executable |
 | `--project` | `D:/games/MyLab` | Target directory containing `project.godot` |
 
 The sample configuration points both directories at this repository. With a different game, change the last directory. Avoid storing absolute project or engine paths in shared credentials or private project files.
 
 ## Connect an MCP client
 
-From the checkout, run `uv sync --locked`. If the client cannot find `uv`, use the absolute path returned by `Get-Command uv`. The server speaks MCP on standard input and output. Running it in a terminal without a client leaves it waiting for messages.
+From the checkout, run `uv sync --locked`. If the client cannot find `uv`, use the absolute path returned by `Get-Command uv` or, on macOS, `which uv`. Desktop apps on macOS often do not see the terminal's `PATH`. The server speaks MCP on standard input and output. Running it in a terminal without a client leaves it waiting for messages.
 
 For Codex, merge [this setting](../examples/codex.toml) into the appropriate `config.toml`. Keep other server entries intact. See the [Codex MCP guide](https://developers.openai.com/codex/mcp/) for configuration scopes and timeouts.
 
@@ -68,8 +68,9 @@ Resolve paths before reading any profile, including in autoloads. Starting pause
 | No tools | Confirm the client can run `uv`, check `--directory` and run the example client first. |
 | Timeout waiting for `ready.json` | Check the autoload, imports and startup errors. An existing autoload with the same name is left alone. |
 | A model cannot load | Import it in Godot first. Use a `res://` path and a 3D root with visible geometry. |
-| A screenshot fails | Use `private` on Windows or manually select `windowed`. Check graphics driver support. Headless rendering produces no pixels. |
+| A screenshot fails | Use `private` on Windows and macOS or manually select `windowed`. Check graphics driver support. Headless rendering produces no pixels. |
 | The actor did not move | Check its input map, paused state, collisions and polling code. Raw keyboard handlers do not receive action presses. |
 | The process exits early | Check the returned log tail. Reopen the project directly only if it is safe to use its normal saves. |
 | Windows denies a private desktop or job | Run in an interactive desktop session with permission to create a desktop and a child job. The launcher will not switch to visible mode. |
+| macOS blocks Godot at first launch | Open the app once from Finder and confirm it. The bridge cannot answer a system dialog. |
 | Images show text pointers after cloning | Install Git LFS and run `git lfs pull` if the remote contains the LFS objects. |

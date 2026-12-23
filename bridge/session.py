@@ -35,6 +35,23 @@ def resource(project: Path, name: str, model: bool = False) -> str:
     return name
 
 
+def editor_binary(path: Path) -> Path:
+    """Accept Godot.app as well as the executable inside it."""
+    path = path.resolve()
+    return path / "Contents/MacOS/Godot" if path.suffix == ".app" and path.is_dir() else path
+
+
+def patient(action, deadline: float):
+    """Windows can briefly refuse access to a file that was just renamed."""
+    while True:
+        try:
+            return action()
+        except PermissionError:
+            if time.monotonic() >= deadline:
+                raise
+            time.sleep(0.002)
+
+
 def verify_png(data: bytes) -> None:
     with Image.open(io.BytesIO(data)) as frame:
         if frame.format != "PNG" or frame.width * frame.height > 16_777_216:
@@ -45,7 +62,7 @@ def verify_png(data: bytes) -> None:
 class Session:
     def __init__(self, project: Path, godot: Path, timeout: float = 30):
         self.project = project.resolve()
-        self.godot = godot.resolve()
+        self.godot = editor_binary(godot)
         if not (self.project / "project.godot").is_file():
             raise ValueError("Expected project.godot in the project directory")
         if not self.godot.is_file():
@@ -137,8 +154,8 @@ class Session:
             time.sleep(0.008)
         if path.stat().st_size > 4 * 1024 * 1024:
             raise BridgeError("Bridge reply exceeds 4 MiB")
-        reply = json.loads(path.read_text(encoding="utf-8"))
-        path.unlink()
+        reply = json.loads(patient(lambda: path.read_text(encoding="utf-8"), deadline))
+        patient(path.unlink, deadline)
         return reply
 
     def command(self, op, **args):
@@ -153,7 +170,7 @@ class Session:
                 self._serial = serial
                 temp = self.directory / "request.tmp"
                 temp.write_text(payload, encoding="utf-8")
-                temp.replace(self.directory / "request.json")
+                patient(lambda: temp.replace(self.directory / "request.json"), time.monotonic() + 2)
                 deadline = 2 if op == "quit" else self.timeout
                 if op == "step":
                     deadline += min(600, max(0, args["ticks"])) / self._hz

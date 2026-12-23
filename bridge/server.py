@@ -18,8 +18,8 @@ def build_server(session: Session) -> FastMCP:
     @mcp.tool()
     def start_game(mode: Literal["headless", "private", "windowed"] = "headless",
                    scene: str = "", model: str = "", paused: bool = True) -> dict:
-        """Launch the main scene, one res:// scene, or a 3D model. Private uses a Windows desktop.
-        Windowed opens a visible window. Headless has no images. Only run trusted projects.
+        """Launch the main scene, one res:// scene, or a 3D model. Private renders out of sight on
+        Windows and macOS. Windowed opens a visible window. Headless has no images. Only run trusted projects.
         """
         return session.start(mode, scene, model, paused)
 
