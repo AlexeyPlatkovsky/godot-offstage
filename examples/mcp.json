@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "godot": {
+    "godot_offstage": {
       "command": "uv",
       "args": [
         "--directory", "D:/tools/godot-offstage",

@@ -22,23 +22,25 @@ Follow these steps when a user asks you to set up Godot Offstage in their projec
 
 1. **Find the paths.** You need the directory with the user's `project.godot` and the Godot 4.8 editor. On Windows use the regular .exe, not the console one. On macOS `Godot.app` is enough. Ask the user only if you cannot find them. Keep this checkout in a permanent place outside the game: the server runs from here and serves any number of projects.
 2. **Ask the user to close the project in the Godot editor.** An open editor can overwrite `project.godot`.
-3. **Install.** Pass `--client` for the client you run in, or repeat it for both. Without it the command prints an MCP entry for another client.
+3. **Install.** Name the client you run in: `--client claude` or `--client codex`. Without it the command prints an MCP entry for another client.
 
    ```sh
    uv sync --locked
-   uv run --locked python -m offstage.install --project "PATH/TO/GAME" --godot "PATH/TO/GODOT" --client claude --client codex
+   uv run --locked python -m offstage.install --project "PATH/TO/GAME" --godot "PATH/TO/GODOT" --client claude
    ```
 
-   It copies `addons/godot_offstage`, adds one autoload and one plug-in to `project.godot`, copies [the skill](skills/godot-offstage/SKILL.md) to `.claude/skills` or `.agents/skills`, and adds the server to `.mcp.json` or `.codex/config.toml`. Other settings stay as they are. If it reports a conflict, show it to the user before you use `--upgrade`.
-4. **Protect the saves before the first run.** Search the project for `user://`, `FileAccess`, `ConfigFile` and `ResourceSaver`. If it writes anything the player would miss, it has to honor `--save-dir`. Propose [this small change](docs/setup.md#save-data) and wait for the user's decision. Do not run the game until this is settled.
-5. **Check.** This starts the game twice, headless and then out of sight, and saves a picture.
+   It copies `addons/godot_offstage`, adds one autoload and one plug-in to `project.godot`, copies [the skill](skills/godot-offstage/SKILL.md) to `.claude/skills` or `.agents/skills`, and adds the server to `.mcp.json` or `.codex/config.toml`. Other settings stay as they are. If it stops with `FAILED`, show the reason to the user before you use `--upgrade`, which replaces the add-on and the skill.
+4. **Protect the saves before the first run.** Offstage starts the game with `--save-dir TEMPORARY_FOLDER` after `--`, and Godot does not redirect `user://` by itself. Search the project for `user://`, `get_user_data_dir`, `FileAccess`, `DirAccess`, `ConfigFile` and `ResourceSaver`. If it writes anything the player would miss, adapt [this function](docs/setup.md#save-data) to its save code and propose the change. If the user declines, skip step 5 and tell them that every run can touch the real saves.
+5. **Check.** This starts the game twice, headless and then out of sight, and saves a picture under `artifacts/` in this checkout.
 
    ```sh
    uv run --locked python -m offstage.install --project "PATH/TO/GAME" --godot "PATH/TO/GODOT" --check
    ```
 
+   A `PROBLEM` line means an error in the game log or a write to the real saves during startup. Errors may have been there before you came, so tell the user instead of hiding them. Saves written later, for example at a checkpoint, are not covered: check that in the code.
+
    Open the picture, make sure it shows the game, and show it to the user. A black frame can be a loading screen.
-6. **Finish.** Tell the user what changed and ask them to restart the agent session, because MCP servers load at startup. `.mcp.json` and `.codex/config.toml` now contain paths of this computer, so mention that before anyone commits them. No hooks are needed.
+6. **Finish.** Tell the user what changed. Godot also creates `.godot/` and `.uid` files on the first run: the first belongs in `.gitignore`, the second in version control. Ask the user to restart the agent session, because MCP servers load at startup, and to approve the project's `godot_offstage` server if the client asks. `.mcp.json` and `.codex/config.toml` now contain paths of this computer, so mention that before anyone commits them. No hooks are needed.
 
 In the next session follow the installed skill.
 

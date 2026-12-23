@@ -1,5 +1,5 @@
 # Replace both paths and the Godot executable for your machine.
-[mcp_servers.godot]
+[mcp_servers.godot_offstage]
 command = "uv"
 args = [
   "--directory", "D:/tools/godot-offstage",

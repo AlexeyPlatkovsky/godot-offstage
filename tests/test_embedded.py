@@ -91,7 +91,7 @@ class PrivateMacTests(unittest.TestCase):
             root = Path(folder).resolve()
             shutil.copytree(ROOT / "addons", root / "addons")
             (root / "project.godot").write_text(
-                'config_version=5\n[application]\nconfig/name="Broken"\nrun/main_scene="res://main.tscn"\n'
+                'config_version=5\n[application]\nconfig/name="Offstage broken test"\nrun/main_scene="res://main.tscn"\n'
                 '[autoload]\nGodotOffstage="*res://addons/godot_offstage/runtime.gd"\n'
                 '[display]\nwindow/dpi/allow_hidpi=false\n', encoding="utf-8")
             (root / "main.gd").write_text(BROKEN, encoding="utf-8")

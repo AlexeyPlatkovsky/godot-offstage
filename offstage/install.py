@@ -13,6 +13,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 import tomllib
 
 from .session import OffstageError, Session, editor_binary
@@ -23,6 +24,7 @@ SKILL = Path("skills/godot-offstage/SKILL.md")
 SERVER = "godot_offstage"
 AUTOLOAD = f"*res://{ADDON.as_posix()}/runtime.gd"
 PLUGIN = f"res://{ADDON.as_posix()}/plugin.cfg"
+ENGINE_FILES = {"logs", "shader_cache", "vulkan", "metal", "objectdb_snapshots"}  # Godot's own part of user://
 
 
 class InstallError(RuntimeError):
@@ -91,6 +93,17 @@ def server_entry(project: Path, godot: Path) -> dict:
         "--godot", godot.as_posix(), "--project", project.as_posix()]}
 
 
+def copy_skill(target: Path, upgrade: bool) -> str:
+    if target.is_file():
+        if filecmp.cmp(ROOT / SKILL, target, shallow=False):
+            return f"{target}: already current"
+        if not upgrade:
+            raise InstallError(f"{target} differs from this version. Compare it, then pass --upgrade to replace it")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(ROOT / SKILL, target)
+    return f"{target}: copied"
+
+
 def register(client: str, project: Path, entry: dict) -> str:
     """Add the MCP server to a project-level client configuration. Never touch other entries."""
     if client == "claude":
@@ -103,8 +116,10 @@ def register(client: str, project: Path, entry: dict) -> str:
         servers = tomllib.loads(text).get("mcp_servers", {})
     old = servers.get(SERVER)
     if old is not None:
-        same = {key: old.get(key) for key in entry} == entry
-        return f"{file}: already set" if same else f"{file}: kept a different {SERVER} entry, compare it by hand"
+        if {key: old.get(key) for key in entry} == entry:
+            return f"{file}: already set"
+        raise InstallError(f"{file} has a different {SERVER} entry. Correct or remove it by hand, then repeat. "
+                           f"Expected: {json.dumps(entry)}")
     file.parent.mkdir(exist_ok=True)
     if client == "claude":
         servers[SERVER] = entry
@@ -134,24 +149,38 @@ def install(project: Path, godot: Path, clients: list[str], upgrade=False) -> li
     done.append("project.godot: " + ("already set" if enabled == text else "added autoload and plug-in"))
     for client in clients:
         skill = project / {"claude": ".claude", "codex": ".agents"}[client] / SKILL
-        skill.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(ROOT / SKILL, skill)
-        done += [f"{skill}: copied", register(client, project, server_entry(project, godot))]
+        done += [copy_skill(skill, upgrade), register(client, project, server_entry(project, godot))]
     if not clients:
         done.append("MCP entry: " + json.dumps({SERVER: server_entry(project, godot)}))
     return done
 
 
-def check(project: Path, godot: Path, output: Path) -> list[str]:
+def written_saves(folder: Path, since: float) -> list[str]:
+    """Files the game itself changed in its real user:// directory."""
+    found = []
+    for file in folder.rglob("*") if folder.is_dir() else []:
+        name = file.relative_to(folder)
+        # Two seconds cover file systems with coarse timestamps.
+        if name.parts[0] not in ENGINE_FILES and file.is_file() and file.stat().st_mtime >= since - 2:
+            found.append(name.as_posix())
+    return sorted(found)
+
+
+def check(project: Path, godot: Path, output: Path) -> tuple[list[str], list[str]]:
     """Import, then start the game headless and out of sight. This runs the project's own code."""
+    since = time.time()
     subprocess.run([godot, "--headless", "--path", project, "--import"], cwd=project, timeout=600,
                    check=True, stdin=subprocess.DEVNULL, capture_output=True)
-    done = []
+    done, problems = [], []
+
+    def errors(session, mode):
+        problems.extend(f"{mode} log: {line}" for line in session.logs(200).splitlines() if "ERROR:" in line)
+
     with Session(project, godot) as session:
         state = session.start("headless")
         done.append(f"headless: {state['scene']} on Godot {state['engine']}")
-        errors = [line for line in session.logs(200).splitlines() if "ERROR:" in line]
-        done += ["log: " + line for line in errors[:10]]
+        session.command("step", ticks=30, actions=[])
+        errors(session, "headless")
         session.stop()
         if sys.platform in ("win32", "darwin"):
             session.start("private", paused=False)
@@ -159,9 +188,15 @@ def check(project: Path, godot: Path, output: Path) -> list[str]:
             picture = output / "offstage-check.png"
             picture.write_bytes(session.capture())
             done.append(f"private: saved {picture}. Open it and make sure it shows the game")
+            errors(session, "private")
+            session.stop()
         else:
             done.append("private: not available on this system")
-    return done
+    saves = written_saves(Path(state["user_dir"]), since)
+    problems += [f"real save changed: {state['user_dir']}/{name}" for name in saves]
+    if not saves:
+        done.append("saves: nothing written to the real user:// during startup")
+    return done, problems
 
 
 def main() -> int:
@@ -170,20 +205,24 @@ def main() -> int:
     parser.add_argument("--godot", type=Path, default=os.getenv("GODOT_BIN"), help="Godot editor or Godot.app")
     parser.add_argument("--client", action="append", choices=["claude", "codex"], default=[],
                         help="Copy the skill and register the MCP server for this client. Repeatable")
-    parser.add_argument("--upgrade", action="store_true", help="Replace a different version of the add-on")
+    parser.add_argument("--upgrade", action="store_true", help="Replace a different version of the add-on and the skill")
     parser.add_argument("--check", action="store_true", help="Only run the installed project and take a picture")
     args = parser.parse_args()
     if args.godot is None:
         parser.error("set GODOT_BIN or pass --godot")
     project, godot = args.project.resolve(), editor_binary(args.godot)
     try:
-        lines = (check(project, godot, ROOT / "artifacts") if args.check
-                 else install(project, godot, args.client, args.upgrade))
+        if args.check:
+            lines, problems = check(project, godot, ROOT / "artifacts")
+        else:
+            lines, problems = install(project, godot, args.client, args.upgrade), []
     except (InstallError, OffstageError, OSError, ValueError, subprocess.SubprocessError) as exc:
         print(f"FAILED: {exc}", file=sys.stderr)
         return 1
     print("\n".join(lines))
-    return 0
+    for problem in problems:
+        print(f"PROBLEM: {problem}", file=sys.stderr)
+    return 1 if problems else 0
 
 
 if __name__ == "__main__":

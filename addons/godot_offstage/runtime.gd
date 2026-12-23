@@ -80,7 +80,7 @@ func _status() -> Dictionary:
 			"scene": scene.scene_file_path if scene else "", "headless": _headless,
 			"paused": get_tree().paused, "time_scale": Engine.time_scale,
 			"physics_hz": Engine.physics_ticks_per_second, "fps": Engine.get_frames_per_second(),
-			"nodes": get_tree().get_node_count(), "static_bytes": OS.get_static_memory_usage()}
+			"user_dir": OS.get_user_data_dir(), "nodes": get_tree().get_node_count(), "static_bytes": OS.get_static_memory_usage()}
 	if scene != null and scene.scene_file_path == VIEWER:
 		result["viewer"] = scene.viewer_info()
 	return result

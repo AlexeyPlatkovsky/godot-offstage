@@ -19,7 +19,7 @@ From the checkout, run `uv sync --locked`. If the client cannot find `uv`, use t
 For Codex, merge [this setting](../examples/codex.toml) into the appropriate `config.toml`. Keep other server entries intact. See the [Codex MCP guide](https://developers.openai.com/codex/mcp/) for configuration scopes and timeouts.
 
 ```toml
-[mcp_servers.godot]
+[mcp_servers.godot_offstage]
 command = "uv"
 args = [
   "--directory", "D:/tools/godot-offstage",
@@ -31,7 +31,7 @@ startup_timeout_sec = 30
 tool_timeout_sec = 90
 ```
 
-For clients using `mcpServers`, merge the `godot` entry from [mcp.json](../examples/mcp.json). A client with a different schema can use the same command and argument array. Refresh the client. Check that it lists 15 tools and try `start_game`, `status`, then `stop_game`.
+For clients using `mcpServers`, merge the `godot_offstage` entry from [mcp.json](../examples/mcp.json). A client with a different schema can use the same command and argument array. Refresh the client. Check that it lists 15 tools and try `start_game`, `status`, then `stop_game`.
 
 ## Install or remove the plug-in
 

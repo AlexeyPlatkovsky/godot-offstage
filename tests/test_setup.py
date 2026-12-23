@@ -5,12 +5,13 @@ import os
 from pathlib import Path
 import sys
 import tempfile
+import time
 import tomllib
 import unittest
 
 from PIL import Image
 
-from offstage.install import ADDON, AUTOLOAD, PLUGIN, InstallError, check, enable, install
+from offstage.install import ADDON, AUTOLOAD, PLUGIN, InstallError, check, enable, install, written_saves
 from offstage.session import editor_binary
 
 ENGINE = os.getenv("GODOT_BIN")
@@ -100,6 +101,30 @@ class SetupTests(unittest.TestCase):
         install(self.root, self.godot, [], upgrade=True)
         self.assertEqual(script.read_bytes(), original)
 
+    def test_edited_skill_and_entry_are_kept(self):
+        install(self.root, self.godot, ["claude"])
+        skill = self.root / ".claude/skills/godot-offstage/SKILL.md"
+        skill.write_text("mine", encoding="utf-8")
+        with self.assertRaisesRegex(InstallError, "SKILL.md"):
+            install(self.root, self.godot, ["claude"])
+        self.assertEqual(skill.read_text(encoding="utf-8"), "mine")
+        install(self.root, self.godot, ["claude"], upgrade=True)
+        file = self.root / ".mcp.json"
+        file.write_text('{"mcpServers":{"godot_offstage":{"command":"old"}}}', encoding="utf-8")
+        with self.assertRaisesRegex(InstallError, "different godot_offstage entry"):
+            install(self.root, self.godot, ["claude"])
+        self.assertIn('"old"', file.read_text(encoding="utf-8"))
+
+    def test_real_saves_are_told_from_engine_files(self):
+        now = time.time()
+        for name, age in (("slot/save.json", 0), ("old.json", 500), ("logs/godot.log", 0), ("vulkan/a.cache", 0)):
+            file = self.root / "user" / name
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.touch()
+            os.utime(file, (now - age, now - age))
+        self.assertEqual(written_saves(self.root / "user", now), ["slot/save.json"])
+        self.assertEqual(written_saves(self.root / "missing", now), [])
+
     def test_conflicts_stop_before_any_write(self):
         self.config.write_text('[autoload]\n\nGodotOffstage="*res://mine.gd"\n', encoding="utf-8")
         before = self.files()
@@ -111,16 +136,16 @@ class SetupTests(unittest.TestCase):
 
     @unittest.skipUnless(ENGINE, "set GODOT_BIN to run an installed project")
     def test_installed_project_runs(self):
-        self.config.write_text('config_version=5\n[application]\nconfig/name="Game"\nrun/main_scene="res://main.tscn"\n',
+        self.config.write_text('config_version=5\n[application]\nconfig/name="Offstage setup test"\nrun/main_scene="res://main.tscn"\n',
                                encoding="utf-8")
         (self.root / "main.tscn").write_text('[gd_scene format=3]\n[node name="Main" type="Node2D"]\n', encoding="utf-8")
         godot = editor_binary(Path(ENGINE))
         install(self.root, godot, ["claude"])
         if os.getenv("OFFSTAGE_GPU") != "1":
             self.skipTest("set OFFSTAGE_GPU=1 for the picture")
-        report = check(self.root, godot, self.root / "out")
+        report, problems = check(self.root, godot, self.root / "out")
         self.assertTrue(report[0].startswith("headless: res://main.tscn"), report)
-        self.assertFalse([line for line in report if line.startswith("log:")], report)
+        self.assertEqual(problems, [])
         if sys.platform in ("win32", "darwin"):
             with Image.open(self.root / "out/offstage-check.png") as frame:
                 frame.verify()

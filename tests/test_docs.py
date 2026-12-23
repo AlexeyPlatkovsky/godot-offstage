@@ -33,7 +33,7 @@ class DocumentationTests(unittest.TestCase):
     def test_examples_and_tool_names(self):
         config = json.loads((ROOT / "examples/mcp.json").read_text())
         codex = tomllib.loads((ROOT / "examples/codex.toml").read_text())
-        self.assertEqual(config["mcpServers"]["godot"]["args"], codex["mcp_servers"]["godot"]["args"])
+        self.assertEqual(config["mcpServers"]["godot_offstage"]["args"], codex["mcp_servers"]["godot_offstage"]["args"])
         tools = asyncio.run(build_server(None).list_tools())
         reference = (ROOT / "docs/tools.md").read_text(encoding="utf-8")
         for tool in tools:

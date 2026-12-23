@@ -7,7 +7,7 @@ The transport uses the [MCP Python SDK](https://github.com/modelcontextprotocol/
 | Tool | Arguments | Result |
 | --- | --- | --- |
 | `start_game` | `mode` defaults to `headless`. Also accepts `private` or `windowed`. Optional `scene` or `model` and `paused` (default true). | Launch status. A model adds `viewer` with bounds and animation player paths. |
-| `status` | None | Protocol, engine, current scene, headless flag, pause, time scale, physics rate, FPS, node count and static memory bytes. |
+| `status` | None | Protocol, engine, current scene, headless flag, user data directory, pause, time scale, physics rate, FPS, node count and static memory bytes. |
 | `restart_game` | None | Starts a fresh session with the last successful launch arguments. |
 | `stop_game` | None | `stopped`, exit code and log tail on a normal exit. Safe to call again. |
 | `game_log` | `lines` from 1 to 200, default 40 | Text from the end of the current session log, limited to 64 KiB. |

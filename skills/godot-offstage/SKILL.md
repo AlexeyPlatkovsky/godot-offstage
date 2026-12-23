@@ -31,6 +31,7 @@ For a model: read `viewer.animation_players` from the start result, pose it with
 
 ## Limits
 
+- Paths start at the current scene. An autoload cannot be read directly: read a node that shows its value.
 - One game at a time. After a timeout read the error before starting again.
 - The game must poll input actions. A handler for raw key events does not see `step` actions.
 - `step` needs a paused game. A paused game may show its pause menu, so use `pause_game(paused=false)` before a picture of normal play.
